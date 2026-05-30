@@ -192,24 +192,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 10),
           AppCard(
             padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.description_outlined, color: AppColors.textMuted),
-                  title: const Text('Privacy Policy & Terms'),
-                  trailing: const Icon(Icons.chevron_right, color: AppColors.textLight),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const LegalCenterScreen()),
-                  ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+              child: Material(
+                color: Colors.transparent,
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.description_outlined, color: AppColors.textMuted),
+                      title: const Text('Privacy Policy & Terms'),
+                      trailing: const Icon(Icons.chevron_right, color: AppColors.textLight),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const LegalCenterScreen()),
+                      ),
+                    ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    ListTile(
+                      leading: const Icon(Icons.delete_outline, color: AppColors.danger),
+                      title: const Text('Delete account', style: TextStyle(color: AppColors.danger)),
+                      subtitle: const Text('Remove your account, profile, and your inquiries'),
+                      onTap: _showDeleteModal,
+                    ),
+                  ],
                 ),
-                const Divider(height: 1, indent: 16, endIndent: 16),
-                ListTile(
-                  leading: const Icon(Icons.delete_outline, color: AppColors.danger),
-                  title: const Text('Delete account', style: TextStyle(color: AppColors.danger)),
-                  subtitle: const Text('Remove your account, profile, and your inquiries'),
-                  onTap: _showDeleteModal,
-                ),
-              ],
+              ),
             ),
           ),
           const SizedBox(height: 24),
