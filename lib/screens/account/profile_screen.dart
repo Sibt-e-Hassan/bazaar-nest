@@ -1,6 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:shop_pandaa/app.dart';
-import 'package:shop_pandaa/data/mock_data.dart';
 import 'package:shop_pandaa/screens/account/legal_center_screen.dart';
 import 'package:shop_pandaa/theme/app_colors.dart';
 import 'package:shop_pandaa/theme/app_theme.dart';
@@ -21,11 +22,17 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _analytics = false;
   bool _crashReports = false;
-  String _displayName = MockData.userName;
+  bool _isBusy = false;
+  late String _displayName;
+  late String _email;
 
   @override
   void initState() {
     super.initState();
+    final user = FirebaseAuth.instance.currentUser;
+    _displayName = user?.displayName ?? 'User';
+    _email = user?.email ?? 'No email';
+
     if (widget.openLegalOnMount) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -65,12 +72,256 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
     if (result != null && result.isNotEmpty) {
-      setState(() => _displayName = result);
+      await _updateDisplayName(result);
     }
     controller.dispose();
   }
 
+  Future<void> _updateDisplayName(String newName) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return;
+    }
+
+    setState(() => _isBusy = true);
+    try {
+      await user.updateDisplayName(newName);
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+        'fullName': newName,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      if (!mounted) {
+        return;
+      }
+      setState(() => _displayName = newName);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profile name updated successfully.')),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message ?? 'Failed to update name.')));
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Unexpected error while updating name.')));
+    } finally {
+      if (mounted) {
+        setState(() => _isBusy = false);
+      }
+    }
+  }
+
+  Future<void> _showChangePasswordModal() async {
+    final currentPassword = TextEditingController();
+    final newPassword = TextEditingController();
+    final result = await showAppModal<Map<String, String>>(
+      context,
+      child: AppModalCard(
+        title: 'Change password',
+        actions: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text('Cancel', style: AppTheme.link),
+            ),
+            const SizedBox(width: 8),
+            PrimaryButton(
+              label: 'Update',
+              fullWidth: false,
+              onPressed: () => Navigator.of(context).pop({
+                'currentPassword': currentPassword.text.trim(),
+                'newPassword': newPassword.text.trim(),
+              }),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            OutlinedField(
+              label: 'Current password',
+              controller: currentPassword,
+              obscureText: true,
+              showToggle: true,
+              prefixIcon: Icons.lock_outline,
+            ),
+            const SizedBox(height: 12),
+            OutlinedField(
+              label: 'New password',
+              controller: newPassword,
+              obscureText: true,
+              showToggle: true,
+              prefixIcon: Icons.password_outlined,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (result == null) {
+      currentPassword.dispose();
+      newPassword.dispose();
+      return;
+    }
+
+    await _changePassword(
+      currentPassword: result['currentPassword'] ?? '',
+      newPassword: result['newPassword'] ?? '',
+    );
+
+    currentPassword.dispose();
+    newPassword.dispose();
+  }
+
+  Future<void> _changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || user.email == null) {
+      return;
+    }
+    if (currentPassword.isEmpty || newPassword.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter current and new password.')),
+      );
+      return;
+    }
+    if (newPassword.length < 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('New password must be at least 6 characters.')),
+      );
+      return;
+    }
+
+    setState(() => _isBusy = true);
+    try {
+      final credential = EmailAuthProvider.credential(
+        email: user.email!,
+        password: currentPassword,
+      );
+      await user.reauthenticateWithCredential(credential);
+      await user.updatePassword(newPassword);
+
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Password updated successfully.')));
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message ?? 'Failed to update password.')));
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Unexpected error while updating password.')));
+    } finally {
+      if (mounted) {
+        setState(() => _isBusy = false);
+      }
+    }
+  }
+
+  Future<void> _deleteAccount(String password) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || user.email == null) {
+      return;
+    }
+    if (password.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Password is required to delete account.')));
+      return;
+    }
+
+    setState(() => _isBusy = true);
+    try {
+      final credential = EmailAuthProvider.credential(
+        email: user.email!,
+        password: password,
+      );
+      await user.reauthenticateWithCredential(credential);
+
+      final firestore = FirebaseFirestore.instance;
+      await firestore.collection('users').doc(user.uid).delete();
+
+      final inquiries = await firestore
+          .collection('inquiries')
+          .where('userId', isEqualTo: user.uid)
+          .get();
+      for (final doc in inquiries.docs) {
+        await doc.reference.delete();
+      }
+
+      await user.delete();
+
+      if (!mounted) {
+        return;
+      }
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        ShoppandaApp.signInRoute,
+        (route) => false,
+      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Account deleted permanently.')));
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message ?? 'Failed to delete account.')));
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Unexpected error while deleting account.')));
+    } finally {
+      if (mounted) {
+        setState(() => _isBusy = false);
+      }
+    }
+  }
+
+  Future<void> _signOut() async {
+    setState(() => _isBusy = true);
+    try {
+      await FirebaseAuth.instance.signOut();
+      if (!mounted) {
+        return;
+      }
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        ShoppandaApp.signInRoute,
+        (route) => false,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isBusy = false);
+      }
+    }
+  }
+
   Future<void> _showDeleteModal() async {
+    final passwordController = TextEditingController();
     await showAppModal<void>(
       context,
       child: AppModalCard(
@@ -88,7 +339,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: PrimaryButton(
                 label: 'Delete account',
                 fullWidth: true,
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: () async {
+                  final password = passwordController.text.trim();
+                  Navigator.of(context).pop();
+                  await _deleteAccount(password);
+                },
               ),
             ),
           ],
@@ -109,8 +364,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            const OutlinedField(
+            OutlinedField(
               label: 'Confirm password',
+              controller: passwordController,
               obscureText: true,
               showToggle: true,
               prefixIcon: Icons.lock_outline,
@@ -119,6 +375,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ),
     );
+    passwordController.dispose();
   }
 
   @override
@@ -145,12 +402,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       Text(_displayName, style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 2),
-                      Text(MockData.userEmail, style: Theme.of(context).textTheme.bodySmall),
+                      Text(_email, style: Theme.of(context).textTheme.bodySmall),
                     ],
                   ),
                 ),
                 IconButton(
-                  onPressed: _showEditNameModal,
+                  onPressed: _isBusy ? null : _showEditNameModal,
                   style: IconButton.styleFrom(
                     backgroundColor: AppColors.primarySoft.withValues(alpha: 0.5),
                   ),
@@ -208,10 +465,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
                     ListTile(
+                      leading: const Icon(Icons.password_outlined, color: AppColors.textMuted),
+                      title: const Text('Change password'),
+                      subtitle: const Text('Update your account password securely'),
+                      trailing: const Icon(Icons.chevron_right, color: AppColors.textLight),
+                      onTap: _isBusy ? null : _showChangePasswordModal,
+                    ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    ListTile(
                       leading: const Icon(Icons.delete_outline, color: AppColors.danger),
                       title: const Text('Delete account', style: TextStyle(color: AppColors.danger)),
                       subtitle: const Text('Remove your account, profile, and your inquiries'),
-                      onTap: _showDeleteModal,
+                      onTap: _isBusy ? null : _showDeleteModal,
                     ),
                   ],
                 ),
@@ -220,11 +485,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 24),
           SecondaryButton(
-            label: 'Sign out',
-            onPressed: () => Navigator.of(context).pushNamedAndRemoveUntil(
-              ShoppandaApp.signInRoute,
-              (route) => false,
-            ),
+            label: _isBusy ? 'Please wait...' : 'Sign out',
+            onPressed: _isBusy ? () {} : _signOut,
           ),
         ],
       ),

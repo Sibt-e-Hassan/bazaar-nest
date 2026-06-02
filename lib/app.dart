@@ -16,7 +16,7 @@ class ShoppandaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Shoppanda',
+      title: 'Shop Panda',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       initialRoute: signInRoute,

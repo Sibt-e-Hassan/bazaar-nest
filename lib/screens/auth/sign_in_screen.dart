@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:shop_pandaa/app.dart';
 import 'package:shop_pandaa/theme/app_theme.dart';
@@ -19,19 +20,52 @@ class _SignInScreenState extends State<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  bool _isLoading = false;
 
   void _goHome() {
     Navigator.of(context).pushReplacementNamed(ShoppandaApp.mainRoute);
   }
 
-  void _validateAndSignIn() {
-    if (_email.text.trim().isEmpty) {
+  Future<void> _validateAndSignIn() async {
+    final email = _email.text.trim();
+    final password = _password.text.trim();
+
+    if (email.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter the email for your account first.')),
+        const SnackBar(content: Text('Please enter both email and password.')),
       );
       return;
     }
-    _goHome();
+
+    setState(() => _isLoading = true);
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      if (!mounted) {
+        return;
+      }
+      _goHome();
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message ?? 'Sign in failed.')));
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Unexpected error while signing in.')));
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   @override
@@ -74,7 +108,10 @@ class _SignInScreenState extends State<SignInScreen> {
                         prefixIcon: Icons.lock_outline,
                       ),
                       const SizedBox(height: 20),
-                      PrimaryButton(label: 'Sign in', onPressed: _validateAndSignIn),
+                      PrimaryButton(
+                        label: _isLoading ? 'Signing in...' : 'Sign in',
+                        onPressed: _isLoading ? () {} : () => _validateAndSignIn(),
+                      ),
                       const DividerOr(),
                       AuthLinksRow(
                         onForgotPassword: () {},
