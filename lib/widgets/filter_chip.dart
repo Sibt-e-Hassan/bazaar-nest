@@ -11,7 +11,7 @@ class FilterChipRow extends StatelessWidget {
   });
 
   final List<String> options;
-  final String selected;
+  final String? selected;
   final ValueChanged<String> onSelected;
 
   @override
@@ -20,7 +20,7 @@ class FilterChipRow extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: options.map((opt) {
-        final active = opt == selected;
+        final active = selected != null && opt == selected;
         return Material(
           color: Colors.transparent,
           child: InkWell(

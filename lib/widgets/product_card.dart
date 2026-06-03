@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shop_pandaa/data/models.dart';
 import 'package:shop_pandaa/theme/app_colors.dart';
 import 'package:shop_pandaa/theme/app_theme.dart';
+import 'package:shop_pandaa/widgets/product_network_image.dart';
 
 class ProductCard extends StatelessWidget {
   const ProductCard({super.key, required this.product, required this.onTap});
@@ -30,21 +31,9 @@ class ProductCard extends StatelessWidget {
               AspectRatio(
                 aspectRatio: 4 / 5,
                 child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            const Color(0xFFF0F0F0),
-                            const Color(0xFFE0E0E0),
-                            const Color(0xFFD8D8D8),
-                          ],
-                        ),
-                      ),
-                    ),
+                    ProductNetworkImage(imageUrl: product.imageUrl),
                     if (product.badge != null)
                       Positioned(
                         top: 10,
@@ -139,16 +128,15 @@ class MarketListTile extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             child: Row(
               children: [
-                Container(
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    gradient: LinearGradient(
-                      colors: [
-                        AppColors.primarySoft.withValues(alpha: 0.6),
-                        AppColors.bgMid.withValues(alpha: 0.8),
-                      ],
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox(
+                    width: 72,
+                    height: 72,
+                    child: ProductNetworkImage(
+                      imageUrl: market.imageUrl,
+                      borderRadius: BorderRadius.circular(12),
+                      fit: BoxFit.cover,
                     ),
                   ),
                 ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:shop_pandaa/app.dart';
 import 'package:shop_pandaa/screens/account/profile_screen.dart';
+import 'package:shop_pandaa/widgets/cart_scope.dart';
 import 'package:shop_pandaa/screens/cart/cart_screen.dart';
 import 'package:shop_pandaa/screens/home/home_screen.dart';
 import 'package:shop_pandaa/screens/search/search_screen.dart';
@@ -40,16 +42,23 @@ class _MainShellState extends State<MainShell> {
           HomeScreen(
             onSearchTap: () => setState(() => _index = 1),
             onProfileTap: () => setState(() => _index = 2),
+            onOrdersTap: () => Navigator.of(context).pushNamed(ShoppandaApp.ordersRoute),
           ),
-          const SearchScreen(),
+          SearchScreen(onClose: () => setState(() => _index = 0)),
           ProfileScreen(openLegalOnMount: _openLegal),
           const CartScreen(),
         ],
       ),
-      bottomNavigationBar: AppBottomNav(
-        currentIndex: _index,
-        cartHasBadge: true,
-        onTap: (i) => setState(() => _index = i),
+      bottomNavigationBar: ListenableBuilder(
+        listenable: CartScope.of(context),
+        builder: (context, _) {
+          final cart = CartScope.of(context);
+          return AppBottomNav(
+            currentIndex: _index,
+            cartHasBadge: cart.itemCount > 0,
+            onTap: (i) => setState(() => _index = i),
+          );
+        },
       ),
     );
   }

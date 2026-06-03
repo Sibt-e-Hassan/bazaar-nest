@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:shop_pandaa/app.dart';
 import 'package:shop_pandaa/theme/app_colors.dart';
 import 'package:shop_pandaa/theme/app_theme.dart';
 import 'package:shop_pandaa/widgets/app_card.dart';
@@ -10,6 +9,7 @@ import 'package:shop_pandaa/widgets/brand_header.dart';
 import 'package:shop_pandaa/widgets/gradient_scaffold.dart';
 import 'package:shop_pandaa/widgets/outlined_field.dart';
 import 'package:shop_pandaa/config/legal_urls.dart';
+import 'package:shop_pandaa/utils/auth_messages.dart';
 import 'package:shop_pandaa/widgets/legal_link.dart';
 import 'package:shop_pandaa/widgets/primary_button.dart';
 
@@ -22,8 +22,6 @@ class CreateAccountScreen extends StatefulWidget {
 
 class _CreateAccountScreenState extends State<CreateAccountScreen> {
   bool _termsAccepted = false;
-  bool _analytics = false;
-  bool _crashReports = false;
 
   final _name = TextEditingController();
   final _email = TextEditingController();
@@ -62,30 +60,24 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
         await FirebaseFirestore.instance.collection('users').doc(credential.user!.uid).set({
           'fullName': fullName,
           'email': email,
-          'analyticsOptIn': _analytics,
-          'crashReportsOptIn': _crashReports,
           'createdAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
       }
 
-      if (!mounted) {
-        return;
-      }
-      Navigator.of(context).pushReplacementNamed(ShoppandaApp.mainRoute);
     } on FirebaseAuthException catch (e) {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.message ?? 'Account creation failed.')));
-    } catch (_) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(friendlyAuthErrorMessage(e))),
+      );
+    } catch (e) {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Unexpected error while creating account.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(friendlyGenericAuthError(e))),
+      );
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -189,24 +181,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    _toggleRow(
-                      context,
-                      title: 'Usage & analytics',
-                      subtitle:
-                          'Help improve the app with anonymous usage statistics (Firebase Analytics). You can change this anytime in Profile.',
-                      value: _analytics,
-                      onChanged: (v) => setState(() => _analytics = v),
-                    ),
-                    const SizedBox(height: 16),
-                    _toggleRow(
-                      context,
-                      title: 'Crash reports',
-                      subtitle:
-                          'Send anonymous crash diagnostics (Firebase Crashlytics). You can change this anytime in Profile.',
-                      value: _crashReports,
-                      onChanged: (v) => setState(() => _crashReports = v),
-                    ),
                     const SizedBox(height: 20),
                     PrimaryButton(
                       label: _isLoading ? 'Creating account...' : 'Create account',
@@ -235,33 +209,4 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     );
   }
 
-  Widget _toggleRow(
-    BuildContext context, {
-    required String title,
-    required String subtitle,
-    required bool value,
-    required ValueChanged<bool> onChanged,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 15)),
-              const SizedBox(height: 4),
-              Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
-        ),
-        Switch(
-          value: value,
-          onChanged: onChanged,
-          activeTrackColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-          activeThumbColor: Theme.of(context).colorScheme.primary,
-        ),
-      ],
-    );
-  }
 }

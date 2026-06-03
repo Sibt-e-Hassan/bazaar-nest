@@ -4,8 +4,10 @@ import 'package:shop_pandaa/data/models.dart';
 import 'package:shop_pandaa/theme/app_colors.dart';
 import 'package:shop_pandaa/theme/app_theme.dart';
 import 'package:shop_pandaa/widgets/app_card.dart';
+import 'package:shop_pandaa/widgets/cart_scope.dart';
 import 'package:shop_pandaa/widgets/gradient_scaffold.dart';
 import 'package:shop_pandaa/widgets/primary_button.dart';
+import 'package:shop_pandaa/widgets/product_network_image.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   const ProductDetailScreen({super.key, required this.productId});
@@ -44,18 +46,20 @@ class ProductDetailScreen extends StatelessWidget {
             children: [
               AspectRatio(
                 aspectRatio: 4 / 5,
-                child: Container(
+                child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFFF0F0F0), Color(0xFFE0E0E0), Color(0xFFD8D8D8)],
-                    ),
                     boxShadow: AppColors.cardShadow,
                   ),
-                  child: product.badge != null
-                      ? Align(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ProductNetworkImage(
+                        imageUrl: product.imageUrl,
+                        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                      ),
+                      if (product.badge != null)
+                        Align(
                           alignment: Alignment.topLeft,
                           child: Padding(
                             padding: const EdgeInsets.all(14),
@@ -75,8 +79,9 @@ class ProductDetailScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                        )
-                      : null,
+                        ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -103,20 +108,63 @@ class ProductDetailScreen extends StatelessWidget {
                     Text('About this listing', style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
                     Text(
-                      'Discover this item at ${product.shopName}. Send a non-binding inquiry to connect with the shop—no checkout in app.',
+                      'Discover this item at ${product.shopName}. Add it to your cart and send a non-binding inquiry—no checkout in app.',
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 24),
-              PrimaryButton(label: 'Send inquiry', onPressed: () {}),
-              const SizedBox(height: 12),
-              SecondaryButton(label: 'Save to cart', onPressed: () {}),
+              _AddToCartButton(product: product),
             ],
           );
         },
       ),
+    );
+  }
+}
+
+class _AddToCartButton extends StatefulWidget {
+  const _AddToCartButton({required this.product});
+
+  final ProductItem product;
+
+  @override
+  State<_AddToCartButton> createState() => _AddToCartButtonState();
+}
+
+class _AddToCartButtonState extends State<_AddToCartButton> {
+  bool _isAdding = false;
+
+  Future<void> _addToCart() async {
+    setState(() => _isAdding = true);
+    try {
+      await CartScope.of(context).addProduct(widget.product);
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Added to cart')),
+      );
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString().replaceFirst('StateError: ', ''))),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isAdding = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PrimaryButton(
+      label: _isAdding ? 'Adding…' : 'Add to cart',
+      onPressed: _isAdding ? () {} : _addToCart,
     );
   }
 }

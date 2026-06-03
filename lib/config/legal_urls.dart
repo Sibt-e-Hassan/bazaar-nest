@@ -5,4 +5,5 @@
 abstract final class LegalUrls {
   static const privacyPolicy = 'https://shoppanda-privacy.surge.sh';
   static const termsOfService = 'https://shoppanda-terms.surge.sh';
+  static const supportEmail = 'shahabuddinghori804@gmail.com';
 }

@@ -2,6 +2,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:shop_pandaa/app.dart';
+import 'package:shop_pandaa/utils/auth_messages.dart';
+import 'package:shop_pandaa/utils/firestore_seed.dart';
+import 'package:shop_pandaa/utils/user_greeting.dart';
+import 'package:shop_pandaa/widgets/account_deletion_sheet.dart';
 import 'package:shop_pandaa/screens/account/legal_center_screen.dart';
 import 'package:shop_pandaa/theme/app_colors.dart';
 import 'package:shop_pandaa/theme/app_theme.dart';
@@ -20,17 +24,17 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  bool _analytics = false;
-  bool _crashReports = false;
+  /// Flip to `true` only for internal catalog seeding during development.
+  static const bool _showDeveloperTools = false;
+
   bool _isBusy = false;
-  late String _displayName;
+  bool _isSeeding = false;
   late String _email;
 
   @override
   void initState() {
     super.initState();
     final user = FirebaseAuth.instance.currentUser;
-    _displayName = user?.displayName ?? 'User';
     _email = user?.email ?? 'No email';
 
     if (widget.openLegalOnMount) {
@@ -43,8 +47,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Future<void> _showEditNameModal() async {
-    final controller = TextEditingController(text: _displayName);
+  Stream<String>? _profileNameStream() {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return null;
+    }
+
+    return FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .snapshots()
+        .map((doc) => UserGreeting.resolveDisplayName(user, doc.data()));
+  }
+
+  Future<void> _showEditNameModal(String currentName) async {
+    final controller = TextEditingController(text: currentName);
     final result = await showAppModal<String>(
       context,
       child: AppModalCard(
@@ -94,7 +111,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) {
         return;
       }
-      setState(() => _displayName = newName);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Profile name updated successfully.')),
       );
@@ -259,15 +275,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await user.reauthenticateWithCredential(credential);
 
       final firestore = FirebaseFirestore.instance;
-      await firestore.collection('users').doc(user.uid).delete();
-
-      final inquiries = await firestore
-          .collection('inquiries')
-          .where('userId', isEqualTo: user.uid)
-          .get();
-      for (final doc in inquiries.docs) {
+      final cartItems = await firestore.collection('users').doc(user.uid).collection('cart').get();
+      for (final doc in cartItems.docs) {
         await doc.reference.delete();
       }
+
+      final orders = await firestore.collection('orders').where('userId', isEqualTo: user.uid).get();
+      for (final doc in orders.docs) {
+        await doc.reference.delete();
+      }
+
+      await firestore.collection('users').doc(user.uid).delete();
 
       await user.delete();
 
@@ -302,16 +320,53 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _seedCatalog({required bool onlyIfEmpty}) async {
+    setState(() => _isSeeding = true);
+    try {
+      final result = await FirestoreSeed.seedShopPandaCatalog(onlyIfEmpty: onlyIfEmpty);
+      if (!mounted) {
+        return;
+      }
+      final text = result.skipped
+          ? (result.message ?? 'Catalog already seeded.')
+          : 'Sample data ready: ${result.marketsWritten} markets, ${result.productsWritten} products, ${result.shopsWritten} shops.';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(text),
+          backgroundColor: result.skipped ? null : Colors.green.shade700,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Seed failed: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSeeding = false);
+      }
+    }
+  }
+
   Future<void> _signOut() async {
     setState(() => _isBusy = true);
     try {
       await FirebaseAuth.instance.signOut();
+    } on FirebaseAuthException catch (e) {
       if (!mounted) {
         return;
       }
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        ShoppandaApp.signInRoute,
-        (route) => false,
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(friendlyAuthErrorMessage(e))),
+      );
+    } catch (e) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(friendlyGenericAuthError(e))),
       );
     } finally {
       if (mounted) {
@@ -357,9 +412,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 12),
             GestureDetector(
-              onTap: () {},
+              onTap: () {
+                final parentContext = context;
+                Navigator.of(parentContext).pop();
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (parentContext.mounted) {
+                    showAccountDeletionSheet(parentContext);
+                  }
+                });
+              },
               child: Text(
-                'Account deletion help (browser)',
+                'Account deletion help',
                 style: AppTheme.link.copyWith(fontSize: 13),
               ),
             ),
@@ -397,44 +460,49 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(width: 14),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(_displayName, style: Theme.of(context).textTheme.titleMedium),
-                      const SizedBox(height: 2),
-                      Text(_email, style: Theme.of(context).textTheme.bodySmall),
-                    ],
+                  child: StreamBuilder<String>(
+                    stream: _profileNameStream(),
+                    builder: (context, nameSnapshot) {
+                      final displayName = nameSnapshot.data ??
+                          UserGreeting.resolveDisplayName(
+                            FirebaseAuth.instance.currentUser!,
+                            null,
+                          );
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(displayName, style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 2),
+                          Text(_email, style: Theme.of(context).textTheme.bodySmall),
+                        ],
+                      );
+                    },
                   ),
                 ),
                 IconButton(
-                  onPressed: _isBusy ? null : _showEditNameModal,
+                  onPressed: _isBusy
+                      ? null
+                      : () async {
+                          final user = FirebaseAuth.instance.currentUser;
+                          if (user == null) {
+                            return;
+                          }
+                          final doc = await FirebaseFirestore.instance
+                              .collection('users')
+                              .doc(user.uid)
+                              .get();
+                          final currentName =
+                              UserGreeting.resolveDisplayName(user, doc.data());
+                          if (!mounted) {
+                            return;
+                          }
+                          await _showEditNameModal(currentName);
+                        },
                   style: IconButton.styleFrom(
                     backgroundColor: AppColors.primarySoft.withValues(alpha: 0.5),
                   ),
                   icon: const Icon(Icons.edit_outlined, color: AppColors.teal, size: 20),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Privacy & diagnostics', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 6),
-                Text(
-                  'Control optional analytics and crash reporting. Account features work either way.',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const Divider(height: 28),
-                _toggle('Usage & analytics', 'Firebase Analytics', _analytics, (v) {
-                  setState(() => _analytics = v);
-                }),
-                const Divider(height: 28),
-                _toggle('Crash reports', 'Firebase Crashlytics', _crashReports, (v) {
-                  setState(() => _crashReports = v);
-                }),
               ],
             ),
           ),
@@ -483,36 +551,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
           ),
+          if (_showDeveloperTools) ...[
+            const SizedBox(height: 20),
+            Text(
+              'DEVELOPER',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1,
+                  ),
+            ),
+            const SizedBox(height: 10),
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Sample catalog', style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Populate Firestore with demo markets and products for the homepage. Safe to run once; use refresh to update existing docs.',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 16),
+                  PrimaryButton(
+                    label: _isSeeding ? 'Seeding catalog...' : 'Seed sample data',
+                    onPressed: (_isBusy || _isSeeding) ? () {} : () => _seedCatalog(onlyIfEmpty: true),
+                  ),
+                  const SizedBox(height: 10),
+                  SecondaryButton(
+                    label: 'Refresh sample data',
+                    onPressed: (_isBusy || _isSeeding) ? () {} : () => _seedCatalog(onlyIfEmpty: false),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 24),
           SecondaryButton(
             label: _isBusy ? 'Please wait...' : 'Sign out',
-            onPressed: _isBusy ? () {} : _signOut,
+            onPressed: (_isBusy || _isSeeding) ? () {} : _signOut,
           ),
         ],
       ),
     );
   }
 
-  Widget _toggle(String title, String sub, bool value, ValueChanged<bool> onChanged) {
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 15)),
-              const SizedBox(height: 2),
-              Text(sub, style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
-        ),
-        Switch(
-          value: value,
-          onChanged: onChanged,
-          activeTrackColor: AppColors.teal.withValues(alpha: 0.4),
-          activeThumbColor: AppColors.teal,
-        ),
-      ],
-    );
-  }
 }
