@@ -55,9 +55,11 @@ class AppModalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.75;
+
     return Container(
       width: double.infinity,
-      constraints: const BoxConstraints(maxWidth: 340),
+      constraints: BoxConstraints(maxWidth: 340, maxHeight: maxHeight),
       padding: const EdgeInsets.all(AppTheme.spacingLg),
       decoration: BoxDecoration(
         color: AppColors.surface.withValues(alpha: 0.94),
@@ -71,8 +73,12 @@ class AppModalCard extends StatelessWidget {
         children: [
           Text(title, style: Theme.of(context).textTheme.headlineLarge?.copyWith(fontSize: 22)),
           const SizedBox(height: 12),
-          child,
-          if (actions != null) ...[const SizedBox(height: 8), actions!],
+          Flexible(
+            child: SingleChildScrollView(
+              child: child,
+            ),
+          ),
+          if (actions != null) ...[const SizedBox(height: 12), actions!],
         ],
       ),
     );

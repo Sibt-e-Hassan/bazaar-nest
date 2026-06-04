@@ -7,6 +7,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sign in'), findsWidgets);
-    expect(find.text('Shoppanda'), findsOneWidget);
+    expect(find.text('Shop Panda'), findsOneWidget);
   });
 }

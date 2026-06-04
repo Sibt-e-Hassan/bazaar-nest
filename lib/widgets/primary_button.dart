@@ -9,18 +9,20 @@ class PrimaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.fullWidth = true,
+    this.isLoading = false,
   });
 
   final String label;
   final VoidCallback onPressed;
   final bool fullWidth;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
     final child = Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onPressed,
+        onTap: isLoading ? null : onPressed,
         borderRadius: BorderRadius.circular(AppTheme.radiusSm),
         child: Ink(
           decoration: BoxDecoration(
@@ -35,16 +37,26 @@ class PrimaryButton extends StatelessWidget {
             ],
           ),
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
             alignment: Alignment.center,
-            child: Text(
-              label,
-              style: GoogleFonts.inter(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
+            child: isLoading
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: Colors.white,
+                    ),
+                  )
+                : Text(
+                    label,
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
           ),
         ),
       ),

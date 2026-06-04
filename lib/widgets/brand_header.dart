@@ -18,9 +18,15 @@ class BrandHeaderCenter extends StatelessWidget {
       children: [
         BrandLogo(size: logoSize),
         const SizedBox(height: 16),
-        Text('Shoppanda', style: AppTheme.brandSerif),
+        Text('Shop Panda', style: AppTheme.brandSerif),
         const SizedBox(height: 6),
-        Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
+        Text(
+          subtitle,
+          textAlign: TextAlign.center,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
       ],
     );
   }
@@ -48,12 +54,14 @@ class BrandHeaderInline extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Shoppanda',
+                'Shop Panda',
                 style: AppTheme.brandSerif.copyWith(fontSize: compact ? 20 : 22),
               ),
               const SizedBox(height: 2),
               Text(
                 subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).textTheme.bodyMedium?.color,
                     ),

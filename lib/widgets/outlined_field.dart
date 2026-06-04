@@ -11,6 +11,7 @@ class OutlinedField extends StatefulWidget {
     this.prefixIcon,
     this.showToggle = false,
     this.validator,
+    this.onChanged,
   });
 
   final String label;
@@ -20,6 +21,7 @@ class OutlinedField extends StatefulWidget {
   final IconData? prefixIcon;
   final bool showToggle;
   final String? Function(String?)? validator;
+  final ValueChanged<String>? onChanged;
 
   @override
   State<OutlinedField> createState() => _OutlinedFieldState();
@@ -41,6 +43,7 @@ class _OutlinedFieldState extends State<OutlinedField> {
       obscureText: _obscure,
       keyboardType: widget.keyboardType,
       validator: widget.validator,
+      onChanged: widget.onChanged,
       style: const TextStyle(color: AppColors.text, fontSize: 15),
       decoration: InputDecoration(
         labelText: widget.label,

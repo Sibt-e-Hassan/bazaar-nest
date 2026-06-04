@@ -1,6 +1,9 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:shop_pandaa/app.dart';
+import 'package:shop_pandaa/screens/account/legal_center_screen.dart';
 import 'package:shop_pandaa/theme/app_theme.dart';
+import 'package:shop_pandaa/utils/auth_messages.dart';
 import 'package:shop_pandaa/widgets/app_card.dart';
 import 'package:shop_pandaa/widgets/auth_extras.dart';
 import 'package:shop_pandaa/widgets/brand_header.dart';
@@ -19,19 +22,44 @@ class _SignInScreenState extends State<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  bool _isLoading = false;
 
-  void _goHome() {
-    Navigator.of(context).pushReplacementNamed(ShoppandaApp.mainRoute);
-  }
+  Future<void> _validateAndSignIn() async {
+    final email = _email.text.trim();
+    final password = _password.text.trim();
 
-  void _validateAndSignIn() {
-    if (_email.text.trim().isEmpty) {
+    if (email.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter the email for your account first.')),
+        const SnackBar(content: Text('Please enter both email and password.')),
       );
       return;
     }
-    _goHome();
+
+    setState(() => _isLoading = true);
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(friendlyAuthErrorMessage(e))),
+      );
+    } catch (e) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(friendlyGenericAuthError(e))),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   @override
@@ -74,10 +102,17 @@ class _SignInScreenState extends State<SignInScreen> {
                         prefixIcon: Icons.lock_outline,
                       ),
                       const SizedBox(height: 20),
-                      PrimaryButton(label: 'Sign in', onPressed: _validateAndSignIn),
+                      PrimaryButton(
+                        label: 'Sign in',
+                        isLoading: _isLoading,
+                        onPressed: _isLoading ? () {} : () => _validateAndSignIn(),
+                      ),
                       const DividerOr(),
                       AuthLinksRow(
-                        onForgotPassword: () {},
+                        onForgotPassword: () => Navigator.of(context).pushNamed(
+                          ShoppandaApp.forgotPasswordRoute,
+                          arguments: _email.text.trim(),
+                        ),
                         onCreateAccount: () => Navigator.of(context).pushNamed(
                           ShoppandaApp.createAccountRoute,
                         ),
@@ -96,9 +131,8 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
                 const SizedBox(height: 24),
                 LegalBlock(
-                  onLegalCenter: () => Navigator.of(context).pushNamed(
-                    ShoppandaApp.mainRoute,
-                    arguments: {'tab': 2, 'legal': true},
+                  onLegalCenter: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const LegalCenterScreen()),
                   ),
                 ),
                 const FooterLegal(),

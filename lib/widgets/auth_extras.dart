@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:shop_pandaa/config/legal_urls.dart';
 import 'package:shop_pandaa/theme/app_colors.dart';
 import 'package:shop_pandaa/theme/app_theme.dart';
+import 'package:shop_pandaa/utils/url_opener.dart';
+import 'package:shop_pandaa/widgets/legal_link.dart';
 import 'package:shop_pandaa/widgets/primary_button.dart';
 
 class DividerOr extends StatelessWidget {
@@ -36,26 +39,43 @@ class AuthLinksRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _AuthLink(
-          icon: Icons.lock_outline,
-          label: 'Forgot password?',
-          onTap: onForgotPassword,
-        ),
-        Container(
-          width: 1,
-          height: 20,
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          color: AppColors.borderInput,
-        ),
-        _AuthLink(
-          icon: Icons.person_outline,
-          label: 'Create account',
-          onTap: onCreateAccount,
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final links = Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _AuthLink(
+              icon: Icons.lock_outline,
+              label: 'Forgot password?',
+              onTap: onForgotPassword,
+            ),
+            Container(
+              width: 1,
+              height: 20,
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              color: AppColors.borderInput,
+            ),
+            _AuthLink(
+              icon: Icons.person_outline,
+              label: 'Create account',
+              onTap: onCreateAccount,
+            ),
+          ],
+        );
+
+        if (constraints.maxWidth == double.infinity) {
+          return Center(child: links);
+        }
+
+        return Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.center,
+            child: links,
+          ),
+        );
+      },
     );
   }
 }
@@ -73,13 +93,18 @@ class _AuthLink extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 16, color: AppColors.teal),
             const SizedBox(width: 6),
-            Text(label, style: AppTheme.link.copyWith(fontSize: 13)),
+            Text(
+              label,
+              style: AppTheme.link.copyWith(fontSize: 13),
+              maxLines: 1,
+              softWrap: false,
+            ),
           ],
         ),
       ),
@@ -105,11 +130,17 @@ class FooterLegal extends StatelessWidget {
           Wrap(
             alignment: WrapAlignment.center,
             children: [
-              _legalLink('Terms of Service'),
+              LegalLinkText(
+                label: 'Terms of Service',
+                url: LegalUrls.termsOfService,
+                style: AppTheme.link.copyWith(fontSize: 12),
+              ),
               Text(', ', style: Theme.of(context).textTheme.bodySmall),
-              _legalLink('Privacy Policy'),
-              Text(' and ', style: Theme.of(context).textTheme.bodySmall),
-              _legalLink('Trust Policies'),
+              LegalLinkText(
+                label: 'Privacy Policy',
+                url: LegalUrls.privacyPolicy,
+                style: AppTheme.link.copyWith(fontSize: 12),
+              ),
             ],
           ),
         ],
@@ -117,9 +148,6 @@ class FooterLegal extends StatelessWidget {
     );
   }
 
-  Widget _legalLink(String text) {
-    return Text(text, style: AppTheme.link.copyWith(fontSize: 12));
-  }
 }
 
 class LegalBlock extends StatelessWidget {
@@ -142,9 +170,19 @@ class LegalBlock extends StatelessWidget {
         const SizedBox(height: 10),
         Row(
           children: [
-            Expanded(child: SecondaryButton(label: 'Privacy Policy', onPressed: () {})),
+            Expanded(
+              child: SecondaryButton(
+                label: 'Privacy Policy',
+                onPressed: () => openExternalUrl(context, LegalUrls.privacyPolicy),
+              ),
+            ),
             const SizedBox(width: 10),
-            Expanded(child: SecondaryButton(label: 'Terms', onPressed: () {})),
+            Expanded(
+              child: SecondaryButton(
+                label: 'Terms',
+                onPressed: () => openExternalUrl(context, LegalUrls.termsOfService),
+              ),
+            ),
           ],
         ),
         if (onLegalCenter != null) ...[

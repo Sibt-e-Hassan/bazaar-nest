@@ -1,23 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:shop_pandaa/app.dart';
-import 'package:shop_pandaa/data/mock_data.dart';
+import 'package:shop_pandaa/data/models.dart';
 import 'package:shop_pandaa/theme/app_colors.dart';
 import 'package:shop_pandaa/theme/app_theme.dart';
+import 'package:shop_pandaa/utils/catalog_search.dart';
 import 'package:shop_pandaa/widgets/app_card.dart';
 import 'package:shop_pandaa/widgets/filter_chip.dart';
 import 'package:shop_pandaa/widgets/gradient_scaffold.dart';
 import 'package:shop_pandaa/widgets/product_card.dart';
+import 'package:shop_pandaa/widgets/product_network_image.dart';
+import 'package:shop_pandaa/widgets/section_head.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key, this.onClose});
+
+  final VoidCallback? onClose;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  String _scope = MockData.scopeFilters.first;
+  final TextEditingController _searchController = TextEditingController();
+  late final Stream<CatalogSnapshot> _catalogStream = CatalogSearch.catalogStream();
+  String _scope = CatalogSearch.scopeAll;
   String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _clearFilters() {
+    setState(() {
+      _scope = CatalogSearch.scopeAll;
+      _query = '';
+      _searchController.clear();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,178 +48,142 @@ class _SearchScreenState extends State<SearchScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () {},
+          onPressed: widget.onClose ?? () => Navigator.of(context).maybePop(),
         ),
         title: const Text('Search'),
         centerTitle: true,
         actions: [
           TextButton(
-            onPressed: () => setState(() {
-              _scope = MockData.scopeFilters.first;
-              _query = '';
-            }),
+            onPressed: _clearFilters,
             child: Text('Clear filters', style: AppTheme.link.copyWith(fontSize: 13)),
           ),
         ],
       ),
-      floatingActionButton: Container(
-        width: 56,
-        height: 56,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: AppColors.buttonGradient,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.navy.withValues(alpha: 0.28),
-              blurRadius: 28,
-              offset: const Offset(0, 8),
+      body: StreamBuilder<CatalogSnapshot>(
+        stream: _catalogStream,
+        builder: (context, catalogSnapshot) {
+          if (catalogSnapshot.hasError) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(AppTheme.spacingLg),
+                child: Text('Failed to load catalog from Firestore.'),
+              ),
+            );
+          }
+
+          if (!catalogSnapshot.hasData) {
+            return const Center(child: CircularProgressIndicator(color: AppColors.teal));
+          }
+
+          final catalog = catalogSnapshot.data!;
+          final results = hasQuery
+              ? resolveSearchResults(catalog: catalog, query: _query, scope: _scope)
+              : const SearchResults(products: [], shops: []);
+
+          final indexLabel = hasQuery
+              ? '${results.shops.length} shops · ${results.products.length} products found'
+              : '${catalog.shopCount} shops · ${catalog.productCount} products indexed';
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppTheme.spacingLg,
+              0,
+              AppTheme.spacingLg,
+              AppTheme.spacingLg,
             ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: () {},
-            child: const Icon(Icons.manage_search, color: Colors.white),
-          ),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppTheme.spacingLg,
-          0,
-          AppTheme.spacingLg,
-          100,
-        ),
-        children: [
-          _SearchBar(
-            onChanged: (v) => setState(() => _query = v),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            '0 shops · 0 products indexed',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 16),
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Filters', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 14),
-                Text(
-                  'Scope',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 8),
-                FilterChipRow(
-                  options: MockData.scopeFilters,
-                  selected: _scope,
-                  onSelected: (s) => setState(() => _scope = s),
-                ),
-                const SizedBox(height: 8),
-                _dropdown('Country', 'All countries'),
-                _dropdown('Market', 'All markets'),
-                _dropdown('Shop category', 'All categories'),
-                const SizedBox(height: 8),
-                Text(
-                  'Price (products)',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 8),
-                Row(
+            children: [
+              _SearchBar(
+                controller: _searchController,
+                onChanged: (value) => setState(() => _query = value),
+              ),
+              const SizedBox(height: 10),
+              Text(indexLabel, style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 16),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(child: _priceField('Min')),
-                    const SizedBox(width: 10),
-                    Expanded(child: _priceField('Max')),
+                    const SectionHead(
+                      icon: Icons.tune,
+                      title: 'Search scope',
+                      subtitle: 'Filter results to shops, products, or both.',
+                    ),
+                    const SizedBox(height: 12),
+                    FilterChipRow(
+                      options: CatalogSearch.scopeFilters,
+                      selected: _scope,
+                      onSelected: (scope) => setState(() => _scope = scope),
+                    ),
                   ],
                 ),
-              ],
-            ),
-          ),
-          if (!hasQuery) ...[
-            const SizedBox(height: 32),
-            _EmptySearch(),
-          ] else ...[
-            const SizedBox(height: 24),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 14,
-                crossAxisSpacing: 14,
-                childAspectRatio: 0.52,
               ),
-              itemCount: MockData.products.length,
-              itemBuilder: (context, i) {
-                final p = MockData.products[i];
-                return ProductCard(
-                  product: p,
-                  onTap: () => Navigator.of(context).pushNamed(
-                    ShoppandaApp.productRoute,
-                    arguments: p.id,
+              if (!hasQuery) ...[
+                const SizedBox(height: 32),
+                const _EmptySearchPrompt(),
+              ] else if (results.isEmpty) ...[
+                const SizedBox(height: 32),
+                _NoResults(query: _query.trim()),
+              ] else ...[
+                if (results.shops.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  Text('Shops', style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 12),
+                  ...results.shops.map(
+                    (shop) => _SearchShopTile(
+                      shop: shop,
+                      onTap: () => Navigator.of(context).pushNamed(
+                        ShoppandaApp.shopDetailRoute,
+                        arguments: {
+                          'shopId': shop.id,
+                          'shopName': shop.name,
+                          'category': shop.category,
+                        },
+                      ),
+                    ),
                   ),
-                );
-              },
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _dropdown(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.borderInput),
-            ),
-            child: Row(
-              children: [
-                Expanded(child: Text(value, style: const TextStyle(fontSize: 15))),
-                const Icon(Icons.keyboard_arrow_down, color: AppColors.textLight),
+                ],
+                if (results.products.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  Text('Products', style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 12),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 14,
+                      crossAxisSpacing: 14,
+                      childAspectRatio: 0.58,
+                    ),
+                    itemCount: results.products.length,
+                    itemBuilder: (context, index) {
+                      final product = results.products[index];
+                      return ProductCard(
+                        product: product,
+                        onTap: () => Navigator.of(context).pushNamed(
+                          ShoppandaApp.productRoute,
+                          arguments: product.id,
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _priceField(String hint) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.borderInput),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.payments_outlined, size: 20, color: AppColors.textLight),
-          const SizedBox(width: 12),
-          Text(hint, style: const TextStyle(color: AppColors.textLight, fontSize: 14)),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
 }
 
 class _SearchBar extends StatelessWidget {
-  const _SearchBar({required this.onChanged});
+  const _SearchBar({
+    required this.controller,
+    required this.onChanged,
+  });
 
+  final TextEditingController controller;
   final ValueChanged<String> onChanged;
 
   @override
@@ -212,9 +197,11 @@ class _SearchBar extends StatelessWidget {
         boxShadow: AppColors.cardShadow,
       ),
       child: TextField(
+        controller: controller,
         onChanged: onChanged,
+        textInputAction: TextInputAction.search,
         decoration: const InputDecoration(
-          hintText: 'Search by shop or product name,...',
+          hintText: 'Search by shop or product name…',
           border: InputBorder.none,
           icon: Icon(Icons.search, color: AppColors.textLight),
         ),
@@ -223,7 +210,70 @@ class _SearchBar extends StatelessWidget {
   }
 }
 
-class _EmptySearch extends StatelessWidget {
+class _SearchShopTile extends StatelessWidget {
+  const _SearchShopTile({required this.shop, required this.onTap});
+
+  final ShopItem shop;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+          child: Ink(
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+              border: Border.all(color: AppColors.borderInput.withValues(alpha: 0.5)),
+              boxShadow: AppColors.cardShadow,
+            ),
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox(
+                    width: 72,
+                    height: 72,
+                    child: ProductNetworkImage(
+                      imageUrl: shop.imageUrl,
+                      borderRadius: BorderRadius.circular(12),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        shop.name,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 15),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(shop.category, style: Theme.of(context).textTheme.bodySmall),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: AppColors.textLight),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptySearchPrompt extends StatelessWidget {
+  const _EmptySearchPrompt();
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -239,10 +289,33 @@ class _EmptySearch extends StatelessWidget {
           child: const Icon(Icons.manage_search, size: 36, color: AppColors.teal),
         ),
         const SizedBox(height: 20),
-        Text('Search or filter', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 18)),
+        Text('Search Shop Panda', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 18)),
         const SizedBox(height: 8),
         Text(
-          'Type keywords above and/or set filters to find shops and products that match what you need.',
+          'Type a shop or product name to find listings across our markets.',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      ],
+    );
+  }
+}
+
+class _NoResults extends StatelessWidget {
+  const _NoResults({required this.query});
+
+  final String query;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const Icon(Icons.search_off, size: 48, color: AppColors.textLight),
+        const SizedBox(height: 16),
+        Text('No matches for "$query"', style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 8),
+        Text(
+          'Try another keyword or switch scope to shops and products.',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
