@@ -39,26 +39,43 @@ class AuthLinksRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _AuthLink(
-          icon: Icons.lock_outline,
-          label: 'Forgot password?',
-          onTap: onForgotPassword,
-        ),
-        Container(
-          width: 1,
-          height: 20,
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          color: AppColors.borderInput,
-        ),
-        _AuthLink(
-          icon: Icons.person_outline,
-          label: 'Create account',
-          onTap: onCreateAccount,
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final links = Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _AuthLink(
+              icon: Icons.lock_outline,
+              label: 'Forgot password?',
+              onTap: onForgotPassword,
+            ),
+            Container(
+              width: 1,
+              height: 20,
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              color: AppColors.borderInput,
+            ),
+            _AuthLink(
+              icon: Icons.person_outline,
+              label: 'Create account',
+              onTap: onCreateAccount,
+            ),
+          ],
+        );
+
+        if (constraints.maxWidth == double.infinity) {
+          return Center(child: links);
+        }
+
+        return Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.center,
+            child: links,
+          ),
+        );
+      },
     );
   }
 }
@@ -76,13 +93,18 @@ class _AuthLink extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 16, color: AppColors.teal),
             const SizedBox(width: 6),
-            Text(label, style: AppTheme.link.copyWith(fontSize: 13)),
+            Text(
+              label,
+              style: AppTheme.link.copyWith(fontSize: 13),
+              maxLines: 1,
+              softWrap: false,
+            ),
           ],
         ),
       ),
