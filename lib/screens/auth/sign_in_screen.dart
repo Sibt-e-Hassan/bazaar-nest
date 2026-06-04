@@ -103,7 +103,8 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                       const SizedBox(height: 20),
                       PrimaryButton(
-                        label: _isLoading ? 'Signing in...' : 'Sign in',
+                        label: 'Sign in',
+                        isLoading: _isLoading,
                         onPressed: _isLoading ? () {} : () => _validateAndSignIn(),
                       ),
                       const DividerOr(),

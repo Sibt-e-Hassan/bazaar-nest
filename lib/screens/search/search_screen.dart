@@ -153,7 +153,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       crossAxisCount: 2,
                       mainAxisSpacing: 14,
                       crossAxisSpacing: 14,
-                      childAspectRatio: 0.52,
+                      childAspectRatio: 0.58,
                     ),
                     itemCount: results.products.length,
                     itemBuilder: (context, index) {

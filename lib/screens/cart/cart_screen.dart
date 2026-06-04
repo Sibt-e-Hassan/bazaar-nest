@@ -82,7 +82,8 @@ class _CartScreenState extends State<CartScreen> {
                     ),
                     const SizedBox(height: 20),
                     PrimaryButton(
-                      label: isBusy ? 'Sending inquiry…' : 'Send inquiry',
+                      label: 'Send inquiry',
+                      isLoading: isBusy,
                       onPressed: isBusy ? () {} : () => _submitInquiry(cart),
                     ),
                     const SizedBox(height: 8),
@@ -141,11 +142,18 @@ class _CartLineTile extends StatelessWidget {
               children: [
                 GestureDetector(
                   onTap: onOpenProduct,
-                  child: Text(product.title, style: Theme.of(context).textTheme.titleMedium),
+                  child: Text(
+                    product.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '${product.shopName} · ${product.priceLabel}${line.quantity > 1 ? ' · Qty ${line.quantity}' : ''}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 8),
@@ -173,9 +181,10 @@ class _EmptyCart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spacingLg),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(AppTheme.spacingLg),
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.55,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

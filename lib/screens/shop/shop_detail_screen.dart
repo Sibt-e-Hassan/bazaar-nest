@@ -92,7 +92,12 @@ class ShopDetailScreen extends StatelessWidget {
                         ],
                         if (marketName != null && marketName!.isNotEmpty) ...[
                           const SizedBox(height: 4),
-                          Text(marketName!, style: Theme.of(context).textTheme.bodyMedium),
+                          Text(
+                            marketName!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
                         ],
                         const SizedBox(height: 8),
                         Text(
@@ -145,7 +150,7 @@ class ShopDetailScreen extends StatelessWidget {
                       crossAxisCount: 2,
                       mainAxisSpacing: 14,
                       crossAxisSpacing: 14,
-                      childAspectRatio: 0.52,
+                      childAspectRatio: 0.58,
                     ),
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {

@@ -94,7 +94,12 @@ class ProductDetailScreen extends StatelessWidget {
                     ),
               ),
               const SizedBox(height: 6),
-              Text(product.title, style: Theme.of(context).textTheme.headlineLarge?.copyWith(fontSize: 26)),
+              Text(
+                product.title,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.headlineLarge?.copyWith(fontSize: 26),
+              ),
               const SizedBox(height: 8),
               Text(
                 product.priceLabel,
@@ -163,7 +168,8 @@ class _AddToCartButtonState extends State<_AddToCartButton> {
   @override
   Widget build(BuildContext context) {
     return PrimaryButton(
-      label: _isAdding ? 'Adding…' : 'Add to cart',
+      label: 'Add to cart',
+      isLoading: _isAdding,
       onPressed: _isAdding ? () {} : _addToCart,
     );
   }

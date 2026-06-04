@@ -117,7 +117,12 @@ class MarketDetailScreen extends StatelessWidget {
                     ),
                     if (location != null && location!.isNotEmpty) ...[
                       const SizedBox(height: 8),
-                      Text(location!, style: Theme.of(context).textTheme.bodyMedium),
+                      Text(
+                        location!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
                     ],
                     const SizedBox(height: 8),
                     Text(
@@ -209,9 +214,19 @@ class _ShopListTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(shop.name, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 15)),
+                  Text(
+                    shop.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 15),
+                  ),
                   const SizedBox(height: 4),
-                  Text(shop.category, style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    shop.category,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),

@@ -183,7 +183,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     ),
                     const SizedBox(height: 20),
                     PrimaryButton(
-                      label: _isLoading ? 'Creating account...' : 'Create account',
+                      label: 'Create account',
+                      isLoading: _isLoading,
                       onPressed: _isLoading ? () {} : () => _createAccount(),
                     ),
                     const SizedBox(height: 16),

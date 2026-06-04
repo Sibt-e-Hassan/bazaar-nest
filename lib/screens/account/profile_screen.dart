@@ -61,78 +61,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _showEditNameModal(String currentName) async {
-    final controller = TextEditingController(text: currentName);
-    final result = await showAppModal<String>(
+    await showAppModal<void>(
       context,
-      child: AppModalCard(
-        title: 'Edit profile name',
-        actions: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text('Cancel', style: AppTheme.link),
-            ),
-            const SizedBox(width: 8),
-            PrimaryButton(
-              label: 'Save',
-              fullWidth: false,
-              onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            ),
-          ],
-        ),
-        child: OutlinedField(
-          label: 'Name',
-          controller: controller,
-          prefixIcon: Icons.person_outline,
-        ),
+      child: _EditProfileNameModal(
+        initialName: currentName,
+        onSuccess: () {
+          if (!mounted) {
+            return;
+          }
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Profile name updated successfully.')),
+          );
+        },
       ),
     );
-    if (result != null && result.isNotEmpty) {
-      await _updateDisplayName(result);
-    }
-    controller.dispose();
-  }
-
-  Future<void> _updateDisplayName(String newName) async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      return;
-    }
-
-    setState(() => _isBusy = true);
-    try {
-      await user.updateDisplayName(newName);
-      await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
-        'fullName': newName,
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile name updated successfully.')),
-      );
-    } on FirebaseAuthException catch (e) {
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.message ?? 'Failed to update name.')));
-    } catch (_) {
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Unexpected error while updating name.')));
-    } finally {
-      if (mounted) {
-        setState(() => _isBusy = false);
-      }
-    }
   }
 
   Future<void> _showChangePasswordModal() async {
@@ -471,9 +413,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(displayName, style: Theme.of(context).textTheme.titleMedium),
+                          Text(
+                            displayName,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
                           const SizedBox(height: 2),
-                          Text(_email, style: Theme.of(context).textTheme.bodySmall),
+                          Text(
+                            _email,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
                         ],
                       );
                     },
@@ -594,5 +546,132 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
+}
 
+class _EditProfileNameModal extends StatefulWidget {
+  const _EditProfileNameModal({
+    required this.initialName,
+    required this.onSuccess,
+  });
+
+  final String initialName;
+  final VoidCallback onSuccess;
+
+  @override
+  State<_EditProfileNameModal> createState() => _EditProfileNameModalState();
+}
+
+class _EditProfileNameModalState extends State<_EditProfileNameModal> {
+  late final TextEditingController _nameController;
+  bool _isSaving = false;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final newName = _nameController.text.trim();
+    if (newName.isEmpty) {
+      setState(() => _errorMessage = 'Please enter your name.');
+      return;
+    }
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return;
+    }
+
+    if (newName == widget.initialName.trim()) {
+      Navigator.of(context).pop();
+      return;
+    }
+
+    setState(() {
+      _isSaving = true;
+      _errorMessage = null;
+    });
+
+    try {
+      await user.updateDisplayName(newName);
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+        'fullName': newName,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+      await user.reload();
+
+      if (!mounted) {
+        return;
+      }
+      Navigator.of(context).pop();
+      widget.onSuccess();
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _isSaving = false;
+        _errorMessage = e.message ?? 'Failed to update name.';
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _isSaving = false;
+        _errorMessage = 'Unexpected error while updating name.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppModalCard(
+      title: 'Edit profile name',
+      actions: Row(
+        children: [
+          Expanded(
+            child: TextButton(
+              onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
+              child: Text('Cancel', style: AppTheme.link),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 2,
+            child: PrimaryButton(
+              label: 'Save',
+              isLoading: _isSaving,
+              onPressed: _isSaving ? () {} : _save,
+            ),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          OutlinedField(
+            label: 'Name',
+            controller: _nameController,
+            prefixIcon: Icons.person_outline,
+          ),
+          if (_errorMessage != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              _errorMessage!,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.danger),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
