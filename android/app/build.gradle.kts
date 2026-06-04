@@ -32,6 +32,13 @@ android {
         jvmTarget = JavaVersion.VERSION_11.toString()
     }
 
+    packaging {
+        jniLibs {
+            keepDebugSymbols.add("**/*.so")
+        }
+        doNotStrip.add("**/*.so")
+    }
+
     defaultConfig {
         applicationId = "com.solsapps.marketdekho.market_dekho"
         // You can update the following values to match your application needs.
@@ -60,6 +67,9 @@ android {
             } else {
                 // Fallback for local release builds only; do not use this for Play Store uploads.
                 signingConfigs.getByName("debug")
+            }
+            ndk {
+                debugSymbolLevel = "none"
             }
         }
     }
