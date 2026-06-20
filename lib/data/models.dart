@@ -8,6 +8,7 @@ class ProductItem {
     required this.priceLabel,
     this.badge,
     this.country,
+    this.city,
     this.shopId,
     this.imageUrl,
   });
@@ -18,6 +19,7 @@ class ProductItem {
   final String priceLabel;
   final String? badge;
   final String? country;
+  final String? city;
   final String? shopId;
   final String? imageUrl;
 
@@ -29,6 +31,7 @@ class ProductItem {
       priceLabel: (map['priceLabel'] ?? '') as String,
       badge: map['badge'] as String?,
       country: map['country'] as String?,
+      city: map['city'] as String?,
       shopId: map['shopId'] as String?,
       imageUrl: map['imageUrl'] as String?,
     );
@@ -42,6 +45,7 @@ class MarketItem {
     required this.location,
     required this.shopCount,
     this.country,
+    this.city,
     this.imageUrl,
   });
 
@@ -50,6 +54,7 @@ class MarketItem {
   final String location;
   final int shopCount;
   final String? country;
+  final String? city;
   final String? imageUrl;
 
   factory MarketItem.fromMap(String id, Map<String, dynamic> map) {
@@ -59,6 +64,7 @@ class MarketItem {
       location: (map['location'] ?? '') as String,
       shopCount: (map['shopCount'] ?? 0) as int,
       country: map['country'] as String?,
+      city: map['city'] as String?,
       imageUrl: map['imageUrl'] as String?,
     );
   }
@@ -71,6 +77,7 @@ class ShopItem {
     required this.category,
     required this.marketId,
     this.imageUrl,
+    this.tags = const [],
   });
 
   final String id;
@@ -78,6 +85,7 @@ class ShopItem {
   final String category;
   final String marketId;
   final String? imageUrl;
+  final List<String> tags;
 
   factory ShopItem.fromMap(String id, Map<String, dynamic> map) {
     return ShopItem(
@@ -86,6 +94,9 @@ class ShopItem {
       category: (map['category'] ?? '') as String,
       marketId: (map['marketId'] ?? '') as String,
       imageUrl: map['imageUrl'] as String?,
+      tags: map['tags'] is List
+          ? List<String>.from(map['tags'] as List)
+          : <String>[],
     );
   }
 }
@@ -111,6 +122,7 @@ class CartLineItem {
         shopId: data['shopId'] as String?,
         imageUrl: data['imageUrl'] as String?,
         country: data['country'] as String?,
+        city: data['city'] as String?,
         badge: data['badge'] as String?,
       ),
       quantity: (data['quantity'] as num?)?.toInt() ?? 1,
@@ -126,6 +138,7 @@ class CartLineItem {
       if (product.shopId != null) 'shopId': product.shopId,
       if (product.imageUrl != null) 'imageUrl': product.imageUrl,
       if (product.country != null) 'country': product.country,
+      if (product.city != null) 'city': product.city,
       if (product.badge != null) 'badge': product.badge,
       'quantity': quantity,
     };

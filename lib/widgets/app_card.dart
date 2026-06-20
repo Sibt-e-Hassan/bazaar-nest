@@ -22,7 +22,7 @@ class AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
+        border: Border.all(color: AppColors.borderInput.withValues(alpha: 0.5)),
         boxShadow: AppColors.cardShadow,
       ),
       child: child,

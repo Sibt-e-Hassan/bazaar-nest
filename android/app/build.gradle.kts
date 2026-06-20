@@ -32,12 +32,12 @@ android {
         jvmTarget = JavaVersion.VERSION_11.toString()
     }
 
-    packaging {
-        jniLibs {
-            keepDebugSymbols.add("**/*.so")
-        }
-        doNotStrip.add("**/*.so")
-    }
+    // packaging {
+    //     jniLibs {
+    //         keepDebugSymbols.add("**/*.so")
+    //     }
+    //     doNotStrip.add("**/*.so")
+    // }
 
     defaultConfig {
         applicationId = "com.solsapps.marketdekho.market_dekho"

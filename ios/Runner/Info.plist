@@ -47,5 +47,9 @@
 		<true/>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>Shop-Panda requires location access to find nearby markets and trending items in your city.</string>
+		<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+		<string>Shop-Panda requires location access to find nearby markets and trending items in your city.</string>
 	</dict>
 </plist>

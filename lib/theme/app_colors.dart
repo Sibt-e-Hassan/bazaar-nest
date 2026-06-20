@@ -2,23 +2,23 @@ import 'package:flutter/material.dart';
 
 /// Design tokens from design/css/design-system.css
 abstract final class AppColors {
-  static const teal = Color(0xFF2D7A7B);
-  static const tealMid = Color(0xFF1E5C5E);
-  static const tealDark = Color(0xFF0D3D40);
+  static const teal = Color(0xFF0437F2);
+  static const tealMid = Color(0xFF032CD8);
+  static const tealDark = Color(0xFF011AA7);
   static const navy = Color(0xFF0F172A);
 
-  static const bgTop = Color(0xFFA7D7D7);
-  static const bgMid = Color(0xFFC5E4E4);
-  static const bgSoft = Color(0xFFEBEAE6);
-  static const bgBottom = Color(0xFFF9F9F7);
+  static const bgTop = Colors.white;
+  static const bgMid = Color(0xFFF8FAFC);
+  static const bgSoft = Color(0xFFF1F5F9);
+  static const bgBottom = Color(0xFFF8FAFC);
 
-  static const surface = Color(0xFFFFFFFF);
-  static const text = Color(0xFF2C3E3F);
-  static const textMuted = Color(0xFF6B7B7C);
-  static const textLight = Color(0xFF9AA8A9);
-  static const borderInput = Color(0xFFD8E0E0);
-  static const primarySoft = Color(0x242D7A7B);
-  static const danger = Color(0xFF8B3A3A);
+  static const surface = Colors.white;
+  static const text = Color(0xFF0F172A);
+  static const textMuted = Color(0xFF475569);
+  static const textLight = Color(0xFF64748B);
+  static const borderInput = Color(0xFFE2E8F0);
+  static const primarySoft = Color(0x100437F2);
+  static const danger = Color(0xFFEF4444);
 
   static const pageGradient = LinearGradient(
     begin: Alignment.topCenter,
@@ -31,10 +31,10 @@ abstract final class AppColors {
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
     colors: [
-      Color(0xFF3D8B8C),
-      Color(0xFF2D6A6B),
-      Color(0xFF1A4548),
-      Color(0xFF0F172A),
+      Color(0xFF0437F2),
+      Color(0xFF1E50FF),
+      Color(0xFF032CD8),
+      Color(0xFF021B93),
     ],
     stops: [0.0, 0.38, 0.68, 1.0],
   );
@@ -42,7 +42,7 @@ abstract final class AppColors {
   static const logoGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF1A6B6E), Color(0xFF0D4548), Color(0xFF0A2830)],
+    colors: [Color(0xFF4C6FFF), Color(0xFF0437F2), Color(0xFF011AA7)],
     stops: [0.0, 0.5, 1.0],
   );
 

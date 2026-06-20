@@ -14,30 +14,60 @@ class CatalogSearch {
   static const scopeFilters = [scopeAll, scopeShops, scopeProducts];
 
   static Stream<CatalogSnapshot> catalogStream() {
-    late final StreamSubscription<QuerySnapshot<Map<String, dynamic>>> productsSub;
-    late final StreamSubscription<QuerySnapshot<Map<String, dynamic>>> shopsSub;
-
     final controller = StreamController<CatalogSnapshot>();
-    var products = <ProductItem>[];
-    var shops = <ShopItem>[];
+    
+    StreamSubscription? marketsSub;
+    StreamSubscription? productsSub;
+    StreamSubscription? shopsSub;
+
+    var pakMarketIds = <String>{};
+    var marketCityMap = <String, String>{};
+    var allProducts = <ProductItem>[];
+    var allShops = <ShopItem>[];
 
     void emit() {
       if (!controller.isClosed) {
+        final products = allProducts.where((p) => p.country == 'Pakistan').toList()
+          ..sort((a, b) => a.title.compareTo(b.title));
+        
+        final shops = allShops.where((s) => pakMarketIds.contains(s.marketId)).toList()
+          ..sort((a, b) => a.name.compareTo(b.name));
+
         controller.add(
           CatalogSnapshot(
             products: List.unmodifiable(products),
             shops: List.unmodifiable(shops),
+            marketCityMap: Map.unmodifiable(marketCityMap),
           ),
         );
       }
     }
 
-    productsSub = FirebaseFirestore.instance.collection('products').snapshots().listen(
+    marketsSub = FirebaseFirestore.instance
+        .collection('markets')
+        .where('country', isEqualTo: 'Pakistan')
+        .snapshots()
+        .listen(
       (snapshot) {
-        products = snapshot.docs
+        pakMarketIds = snapshot.docs.map((doc) => doc.id).toSet();
+        marketCityMap = {
+          for (final doc in snapshot.docs)
+            doc.id: (doc.data()['city'] as String? ?? '')
+        };
+        emit();
+      },
+      onError: controller.addError,
+    );
+
+    productsSub = FirebaseFirestore.instance
+        .collection('products')
+        .where('country', isEqualTo: 'Pakistan')
+        .snapshots()
+        .listen(
+      (snapshot) {
+        allProducts = snapshot.docs
             .map((doc) => ProductItem.fromMap(doc.id, doc.data()))
-            .toList()
-          ..sort((a, b) => a.title.compareTo(b.title));
+            .toList();
         emit();
       },
       onError: controller.addError,
@@ -45,18 +75,18 @@ class CatalogSearch {
 
     shopsSub = FirebaseFirestore.instance.collection('shops').snapshots().listen(
       (snapshot) {
-        shops = snapshot.docs
+        allShops = snapshot.docs
             .map((doc) => ShopItem.fromMap(doc.id, doc.data()))
-            .toList()
-          ..sort((a, b) => a.name.compareTo(b.name));
+            .toList();
         emit();
       },
       onError: controller.addError,
     );
 
     controller.onCancel = () async {
-      await productsSub.cancel();
-      await shopsSub.cancel();
+      await marketsSub?.cancel();
+      await productsSub?.cancel();
+      await shopsSub?.cancel();
     };
 
     return controller.stream;
@@ -81,14 +111,24 @@ class CatalogSearch {
   }
 
   static List<ShopItem> filterShops(List<ShopItem> catalog, String query) {
-    final needle = query.trim().toLowerCase();
-    if (needle.isEmpty) {
+    final trimmed = query.trim().toLowerCase();
+    if (trimmed.isEmpty) {
+      return const [];
+    }
+
+    final cleanQuery = trimmed.startsWith('#') ? trimmed.substring(1) : trimmed;
+    if (cleanQuery.isEmpty) {
       return const [];
     }
 
     return catalog
         .where(
-          (shop) => _contains(shop.name, needle) || _contains(shop.category, needle),
+          (shop) =>
+              _contains(shop.name, cleanQuery) ||
+              _contains(shop.category, cleanQuery) ||
+              shop.tags.any((tag) =>
+                  tag.toLowerCase().contains(cleanQuery) ||
+                  cleanQuery.contains(tag.toLowerCase())),
         )
         .toList();
   }
@@ -105,10 +145,12 @@ class CatalogSnapshot {
   const CatalogSnapshot({
     required this.products,
     required this.shops,
+    required this.marketCityMap,
   });
 
   final List<ProductItem> products;
   final List<ShopItem> shops;
+  final Map<String, String> marketCityMap;
 
   int get productCount => products.length;
   int get shopCount => shops.length;

@@ -23,7 +23,7 @@ class AppBottomNav extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.92),
+            color: AppColors.surface.withValues(alpha: 0.92),
             border: Border(top: BorderSide(color: AppColors.borderInput.withValues(alpha: 0.6))),
           ),
           child: SafeArea(

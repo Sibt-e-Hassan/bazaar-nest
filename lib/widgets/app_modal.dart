@@ -64,7 +64,7 @@ class AppModalCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.85)),
+        border: Border.all(color: AppColors.borderInput),
         boxShadow: AppColors.modalShadow,
       ),
       child: Column(

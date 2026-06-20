@@ -3,7 +3,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:shop_pandaa/app.dart';
 import 'package:shop_pandaa/utils/auth_messages.dart';
-import 'package:shop_pandaa/utils/firestore_seed.dart';
 import 'package:shop_pandaa/utils/user_greeting.dart';
 import 'package:shop_pandaa/widgets/account_deletion_sheet.dart';
 import 'package:shop_pandaa/screens/account/legal_center_screen.dart';
@@ -24,11 +23,7 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  /// Flip to `true` only for internal catalog seeding during development.
-  static const bool _showDeveloperTools = false;
-
   bool _isBusy = false;
-  bool _isSeeding = false;
   late String _email;
 
   @override
@@ -262,35 +257,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Future<void> _seedCatalog({required bool onlyIfEmpty}) async {
-    setState(() => _isSeeding = true);
-    try {
-      final result = await FirestoreSeed.seedShopPandaCatalog(onlyIfEmpty: onlyIfEmpty);
-      if (!mounted) {
-        return;
-      }
-      final text = result.skipped
-          ? (result.message ?? 'Catalog already seeded.')
-          : 'Sample data ready: ${result.marketsWritten} markets, ${result.productsWritten} products, ${result.shopsWritten} shops.';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(text),
-          backgroundColor: result.skipped ? null : Colors.green.shade700,
-        ),
-      );
-    } catch (e) {
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Seed failed: $e')),
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _isSeeding = false);
-      }
-    }
-  }
 
   Future<void> _signOut() async {
     setState(() => _isBusy = true);
@@ -503,44 +469,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
           ),
-          if (_showDeveloperTools) ...[
-            const SizedBox(height: 20),
-            Text(
-              'DEVELOPER',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 1,
-                  ),
-            ),
-            const SizedBox(height: 10),
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('Sample catalog', style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Populate Firestore with demo markets and products for the homepage. Safe to run once; use refresh to update existing docs.',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 16),
-                  PrimaryButton(
-                    label: _isSeeding ? 'Seeding catalog...' : 'Seed sample data',
-                    onPressed: (_isBusy || _isSeeding) ? () {} : () => _seedCatalog(onlyIfEmpty: true),
-                  ),
-                  const SizedBox(height: 10),
-                  SecondaryButton(
-                    label: 'Refresh sample data',
-                    onPressed: (_isBusy || _isSeeding) ? () {} : () => _seedCatalog(onlyIfEmpty: false),
-                  ),
-                ],
-              ),
-            ),
-          ],
           const SizedBox(height: 24),
           SecondaryButton(
             label: _isBusy ? 'Please wait...' : 'Sign out',
-            onPressed: (_isBusy || _isSeeding) ? () {} : _signOut,
+            onPressed: _isBusy ? () {} : _signOut,
           ),
         ],
       ),

@@ -58,6 +58,7 @@ abstract final class FirestoreSeed {
         'location': market['location'],
         'shopCount': market['shopCount'],
         'country': market['country'],
+        if (market['city'] != null) 'city': market['city'],
         'badge': market['badge'],
         'imageUrl': market['imageUrl'],
         'updatedAt': FieldValue.serverTimestamp(),
@@ -73,6 +74,7 @@ abstract final class FirestoreSeed {
         'shopId': product['shopId'],
         'priceLabel': product['priceLabel'],
         'country': product['country'],
+        if (product['city'] != null) 'city': product['city'],
         'imageUrl': product['imageUrl'],
         'updatedAt': FieldValue.serverTimestamp(),
       };
@@ -91,6 +93,7 @@ abstract final class FirestoreSeed {
         'category': shop['category'],
         'marketId': shop['marketId'],
         'imageUrl': shop['imageUrl'],
+        'tags': shop['tags'] ?? [],
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
       shopCount++;
@@ -132,9 +135,49 @@ abstract final class FirestoreSeed {
       'location': 'Karachi, Pakistan',
       'shopCount': 89,
       'country': 'Pakistan',
+      'city': 'Karachi',
       'badge': 'Popular',
       'imageUrl':
           'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?w=800&q=80',
+    },
+    {
+      'id': 'market_pk_anarkali',
+      'name': 'Anarkali Bazaar',
+      'title': 'Anarkali Bazaar',
+      'shopName': 'Lahore Heritage Bazar',
+      'location': 'Lahore, Pakistan',
+      'shopCount': 74,
+      'country': 'Pakistan',
+      'city': 'Lahore',
+      'badge': 'Popular',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1596464716127-f2a82984de30?w=800&q=80',
+    },
+    {
+      'id': 'market_pk_centaurus',
+      'name': 'Centaurus Mall',
+      'title': 'Centaurus Mall',
+      'shopName': 'Islamabad Premium Plaza',
+      'location': 'Islamabad, Pakistan',
+      'shopCount': 45,
+      'country': 'Pakistan',
+      'city': 'Islamabad',
+      'badge': 'Trending',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800&q=80',
+    },
+    {
+      'id': 'market_pk_hussain',
+      'name': 'Husain Agahi Bazaar',
+      'title': 'Husain Agahi Bazaar',
+      'shopName': 'Multan Souk Collective',
+      'location': 'Multan, Pakistan',
+      'shopCount': 38,
+      'country': 'Pakistan',
+      'city': 'Multan',
+      'badge': 'Local Pick',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1605647540924-852290f6b0d5?w=800&q=80',
     },
     {
       'id': 'market_ae_gold_souk',
@@ -144,6 +187,7 @@ abstract final class FirestoreSeed {
       'location': 'Dubai, United Arab Emirates',
       'shopCount': 124,
       'country': 'United Arab Emirates',
+      'city': 'Dubai',
       'badge': 'Trending',
       'imageUrl':
           'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&q=80',
@@ -156,6 +200,7 @@ abstract final class FirestoreSeed {
       'location': 'Doha, Qatar',
       'shopCount': 56,
       'country': 'Qatar',
+      'city': 'Doha',
       'badge': 'Popular',
       'imageUrl':
           'https://images.unsplash.com/photo-1586724378053-2e8f3c1e2f8a?w=800&q=80',
@@ -168,6 +213,7 @@ abstract final class FirestoreSeed {
       'location': 'New Delhi, India',
       'shopCount': 210,
       'country': 'India',
+      'city': 'New Delhi',
       'badge': 'Trending',
       'imageUrl':
           'https://images.unsplash.com/photo-1587970551846-0311a2e0f3e0?w=800&q=80',
@@ -182,6 +228,7 @@ abstract final class FirestoreSeed {
       'shopId': 'shop_pk_jj_saddar',
       'priceLabel': 'PKR 4,200',
       'country': 'Pakistan',
+      'city': 'Karachi',
       'badge': 'New',
       'imageUrl':
           'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=800&q=80',
@@ -193,6 +240,7 @@ abstract final class FirestoreSeed {
       'shopId': 'shop_pk_galaxy_saddar',
       'priceLabel': 'PKR 89,999',
       'country': 'Pakistan',
+      'city': 'Karachi',
       'badge': 'Popular',
       'imageUrl':
           'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800&q=80',
@@ -204,9 +252,46 @@ abstract final class FirestoreSeed {
       'shopId': 'shop_pk_gems_saddar',
       'priceLabel': 'PKR 2,450',
       'country': 'Pakistan',
+      'city': 'Karachi',
       'badge': null,
       'imageUrl':
           'https://images.unsplash.com/photo-1590874103328-eac3a0a473c2?w=800&q=80',
+    },
+    {
+      'id': 'prod_pk_khussa',
+      'title': 'Handmade velvet khussa',
+      'shopName': 'Traditional Khussa Palace',
+      'shopId': 'shop_pk_anarkali_khussa',
+      'priceLabel': 'PKR 1,850',
+      'country': 'Pakistan',
+      'city': 'Lahore',
+      'badge': 'Trending',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=800&q=80',
+    },
+    {
+      'id': 'prod_pk_designer_suit',
+      'title': 'Embellished silk lawn suit',
+      'shopName': 'Zara Couture',
+      'shopId': 'shop_pk_centaurus_designer',
+      'priceLabel': 'PKR 14,500',
+      'country': 'Pakistan',
+      'city': 'Islamabad',
+      'badge': 'New',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=800&q=80',
+    },
+    {
+      'id': 'prod_pk_halwa',
+      'title': 'Premium Almond Sohan Halwa',
+      'shopName': 'Rewari Sohan Halwa',
+      'shopId': 'shop_pk_multan_halwa',
+      'priceLabel': 'PKR 1,200',
+      'country': 'Pakistan',
+      'city': 'Multan',
+      'badge': 'Famous',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1589182373726-e4f658ab50f0?w=800&q=80',
     },
     {
       'id': 'prod_ae_overshirt',
@@ -215,6 +300,7 @@ abstract final class FirestoreSeed {
       'shopId': 'shop_ae_marina_style',
       'priceLabel': 'AED 189',
       'country': 'United Arab Emirates',
+      'city': 'Dubai',
       'badge': 'New',
       'imageUrl':
           'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=800&q=80',
@@ -226,6 +312,7 @@ abstract final class FirestoreSeed {
       'shopId': 'shop_ae_oud_house',
       'priceLabel': 'AED 450',
       'country': 'United Arab Emirates',
+      'city': 'Dubai',
       'badge': 'Popular',
       'imageUrl':
           'https://images.unsplash.com/photo-1541643600914-78b084683601?w=800&q=80',
@@ -237,6 +324,7 @@ abstract final class FirestoreSeed {
       'shopId': 'shop_qa_handicrafts',
       'priceLabel': 'QAR 320',
       'country': 'Qatar',
+      'city': 'Doha',
       'badge': null,
       'imageUrl':
           'https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=800&q=80',
@@ -248,6 +336,7 @@ abstract final class FirestoreSeed {
       'shopId': 'shop_in_silk_weavers',
       'priceLabel': 'INR 1,850',
       'country': 'India',
+      'city': 'New Delhi',
       'badge': 'Trending',
       'imageUrl':
           'https://images.unsplash.com/photo-1520903923513-f990884e5771?w=800&q=80',
@@ -262,6 +351,7 @@ abstract final class FirestoreSeed {
       'marketId': 'market_pk_saddar',
       'imageUrl':
           'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&q=80',
+      'tags': ['fashion', 'clothing', 'kurta', 'traditional'],
     },
     {
       'id': 'shop_pk_galaxy_saddar',
@@ -270,6 +360,7 @@ abstract final class FirestoreSeed {
       'marketId': 'market_pk_saddar',
       'imageUrl':
           'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800&q=80',
+      'tags': ['electronics', 'mobile', 'android', 'iphone', 'samsung'],
     },
     {
       'id': 'shop_pk_gems_saddar',
@@ -278,6 +369,34 @@ abstract final class FirestoreSeed {
       'marketId': 'market_pk_saddar',
       'imageUrl':
           'https://images.unsplash.com/photo-1515562141203-7a88fb7ce338?w=800&q=80',
+      'tags': ['gems', 'jewelry', 'beauty', 'fashion'],
+    },
+    {
+      'id': 'shop_pk_anarkali_khussa',
+      'name': 'Traditional Khussa Palace',
+      'category': 'Clothing',
+      'marketId': 'market_pk_anarkali',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=800&q=80',
+      'tags': ['shoes', 'traditional', 'clothing', 'khussa'],
+    },
+    {
+      'id': 'shop_pk_centaurus_designer',
+      'name': 'Zara Couture',
+      'category': 'Clothing',
+      'marketId': 'market_pk_centaurus',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800&q=80',
+      'tags': ['fashion', 'designer', 'luxury', 'clothing'],
+    },
+    {
+      'id': 'shop_pk_multan_halwa',
+      'name': 'Rewari Sohan Halwa',
+      'category': 'Food & Spices',
+      'marketId': 'market_pk_hussain',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1509440159596-0249088773ff?w=800&q=80',
+      'tags': ['food', 'sweets', 'spices', 'halwa'],
     },
     {
       'id': 'shop_ae_damas_gold',
@@ -286,6 +405,7 @@ abstract final class FirestoreSeed {
       'marketId': 'market_ae_gold_souk',
       'imageUrl':
           'https://images.unsplash.com/photo-1617038260897-41e9d3996f3c?w=800&q=80',
+      'tags': ['gems', 'jewelry', 'gold', 'beauty'],
     },
     {
       'id': 'shop_ae_oud_house',
@@ -294,6 +414,7 @@ abstract final class FirestoreSeed {
       'marketId': 'market_ae_gold_souk',
       'imageUrl':
           'https://images.unsplash.com/photo-1541643600914-78b084683601?w=800&q=80',
+      'tags': ['fragrance', 'perfume', 'oud', 'beauty'],
     },
     {
       'id': 'shop_ae_marina_style',
@@ -302,6 +423,7 @@ abstract final class FirestoreSeed {
       'marketId': 'market_ae_gold_souk',
       'imageUrl':
           'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800&q=80',
+      'tags': ['fashion', 'clothing', 'modern', 'style'],
     },
     {
       'id': 'shop_qa_handicrafts',
@@ -310,6 +432,7 @@ abstract final class FirestoreSeed {
       'marketId': 'market_qa_souq_waqif',
       'imageUrl':
           'https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=800&q=80',
+      'tags': ['decor', 'furniture', 'handicrafts', 'home'],
     },
     {
       'id': 'shop_qa_spice_route',
@@ -318,6 +441,7 @@ abstract final class FirestoreSeed {
       'marketId': 'market_qa_souq_waqif',
       'imageUrl':
           'https://images.unsplash.com/photo-1509440159596-0249088773ff?w=800&q=80',
+      'tags': ['grocery', 'spices', 'food', 'market'],
     },
     {
       'id': 'shop_qa_doha_threads',
@@ -326,6 +450,7 @@ abstract final class FirestoreSeed {
       'marketId': 'market_qa_souq_waqif',
       'imageUrl':
           'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=800&q=80',
+      'tags': ['fashion', 'clothing', 'threads', 'tailor'],
     },
     {
       'id': 'shop_in_silk_weavers',
@@ -334,6 +459,7 @@ abstract final class FirestoreSeed {
       'marketId': 'market_in_chandni',
       'imageUrl':
           'https://images.unsplash.com/photo-1520903923513-f990884e5771?w=800&q=80',
+      'tags': ['fashion', 'clothing', 'silk', 'handwoven'],
     },
     {
       'id': 'shop_in_chandni_jewelers',
@@ -342,6 +468,7 @@ abstract final class FirestoreSeed {
       'marketId': 'market_in_chandni',
       'imageUrl':
           'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=800&q=80',
+      'tags': ['gems', 'jewelry', 'gold', 'diamonds'],
     },
     {
       'id': 'shop_in_tech_bazaar',
@@ -350,6 +477,7 @@ abstract final class FirestoreSeed {
       'marketId': 'market_in_chandni',
       'imageUrl':
           'https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=800&q=80',
+      'tags': ['electronics', 'computer', 'gadgets', 'tech'],
     },
     {
       'id': 'shop_in_old_delhi_snacks',
@@ -358,6 +486,7 @@ abstract final class FirestoreSeed {
       'marketId': 'market_in_chandni',
       'imageUrl':
           'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80',
+      'tags': ['restaurant', 'cafe', 'snacks', 'food'],
     },
   ];
 }

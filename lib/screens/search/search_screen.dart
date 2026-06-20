@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shop_pandaa/app.dart';
 import 'package:shop_pandaa/data/models.dart';
+import 'package:shop_pandaa/services/location_service.dart';
 import 'package:shop_pandaa/theme/app_colors.dart';
 import 'package:shop_pandaa/theme/app_theme.dart';
 import 'package:shop_pandaa/utils/catalog_search.dart';
@@ -25,6 +26,24 @@ class _SearchScreenState extends State<SearchScreen> {
   late final Stream<CatalogSnapshot> _catalogStream = CatalogSearch.catalogStream();
   String _scope = CatalogSearch.scopeAll;
   String _query = '';
+  String? _selectedCity;
+  bool _isLoadingLocation = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLocation();
+  }
+
+  Future<void> _loadLocation() async {
+    final cached = await LocationService.getCachedCity();
+    if (mounted) {
+      setState(() {
+        _selectedCity = cached;
+        _isLoadingLocation = false;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -36,6 +55,7 @@ class _SearchScreenState extends State<SearchScreen> {
     setState(() {
       _scope = CatalogSearch.scopeAll;
       _query = '';
+      _selectedCity = null;
       _searchController.clear();
     });
   }
@@ -71,18 +91,39 @@ class _SearchScreenState extends State<SearchScreen> {
             );
           }
 
-          if (!catalogSnapshot.hasData) {
+          if (_isLoadingLocation || !catalogSnapshot.hasData) {
             return const Center(child: CircularProgressIndicator(color: AppColors.teal));
           }
 
           final catalog = catalogSnapshot.data!;
+
+          // Apply city filter if selected
+          final filteredProducts = _selectedCity == null
+              ? catalog.products
+              : catalog.products
+                  .where((p) => p.city?.toLowerCase() == _selectedCity!.toLowerCase())
+                  .toList();
+
+          final filteredShops = _selectedCity == null
+              ? catalog.shops
+              : catalog.shops.where((s) {
+                  final shopCity = catalog.marketCityMap[s.marketId];
+                  return shopCity?.toLowerCase() == _selectedCity!.toLowerCase();
+                }).toList();
+
+          final filteredCatalog = CatalogSnapshot(
+            products: filteredProducts,
+            shops: filteredShops,
+            marketCityMap: catalog.marketCityMap,
+          );
+
           final results = hasQuery
-              ? resolveSearchResults(catalog: catalog, query: _query, scope: _scope)
+              ? resolveSearchResults(catalog: filteredCatalog, query: _query, scope: _scope)
               : const SearchResults(products: [], shops: []);
 
           final indexLabel = hasQuery
               ? '${results.shops.length} shops · ${results.products.length} products found'
-              : '${catalog.shopCount} shops · ${catalog.productCount} products indexed';
+              : '${filteredCatalog.shopCount} shops · ${filteredCatalog.productCount} products indexed';
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(
@@ -113,6 +154,29 @@ class _SearchScreenState extends State<SearchScreen> {
                       options: CatalogSearch.scopeFilters,
                       selected: _scope,
                       onSelected: (scope) => setState(() => _scope = scope),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SectionHead(
+                      icon: Icons.location_city,
+                      title: 'City filter',
+                      subtitle: 'Show listings from a specific city only.',
+                    ),
+                    const SizedBox(height: 12),
+                    FilterChipRow(
+                      options: const ['All', 'Karachi', 'Lahore', 'Islamabad', 'Multan'],
+                      selected: _selectedCity ?? 'All',
+                      onSelected: (city) {
+                        setState(() {
+                          _selectedCity = city == 'All' ? null : city;
+                        });
+                      },
                     ),
                   ],
                 ),
@@ -201,7 +265,7 @@ class _SearchBar extends StatelessWidget {
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
         decoration: const InputDecoration(
-          hintText: 'Search by shop or product name…',
+          hintText: 'Search by shop, product, or tag (e.g. #mobile)…',
           border: InputBorder.none,
           icon: Icon(Icons.search, color: AppColors.textLight),
         ),
@@ -258,6 +322,30 @@ class _SearchShopTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(shop.category, style: Theme.of(context).textTheme.bodySmall),
+                      if (shop.tags.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 4,
+                          runSpacing: 4,
+                          children: shop.tags.map((tag) {
+                            return Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: AppColors.primarySoft.withValues(alpha: 0.3),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                '#$tag',
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      fontSize: 10,
+                                      color: AppColors.teal,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ],
                     ],
                   ),
                 ),

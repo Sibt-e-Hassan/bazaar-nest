@@ -1,15 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shop_pandaa/app.dart';
 import 'package:shop_pandaa/data/models.dart';
+import 'package:shop_pandaa/services/location_service.dart';
 import 'package:shop_pandaa/theme/app_colors.dart';
 import 'package:shop_pandaa/theme/app_theme.dart';
-import 'package:shop_pandaa/utils/countries_catalog.dart';
 import 'package:shop_pandaa/utils/user_greeting.dart';
-import 'package:shop_pandaa/widgets/app_card.dart';
 import 'package:shop_pandaa/widgets/brand_header.dart';
-import 'package:shop_pandaa/widgets/filter_chip.dart';
-import 'package:shop_pandaa/widgets/outlined_field.dart';
 import 'package:shop_pandaa/widgets/product_card.dart';
 import 'package:shop_pandaa/widgets/section_head.dart';
 
@@ -30,358 +28,295 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late final TextEditingController _countryController;
-  String _filterQuery = '';
-  String? _selectedChip = CountriesCatalog.allCountriesLabel;
-  List<String> _countryOptions = [CountriesCatalog.allCountriesLabel];
+  String? _currentCity;
+  bool _isLoadingLocation = true;
 
   @override
   void initState() {
     super.initState();
-    _countryController = TextEditingController();
+    _loadCachedLocationAndDetect();
   }
 
-  @override
-  void dispose() {
-    _countryController.dispose();
-    super.dispose();
-  }
-
-  void _onCountryFieldChanged(String value) {
-    setState(() {
-      _filterQuery = value.trim();
-      _selectedChip = _chipSelectionForQuery(_filterQuery, _countryOptions);
-    });
-  }
-
-  void _selectCountry(String country) {
-    setState(() {
-      _selectedChip = country;
-      if (CountriesCatalog.isShowAll(country)) {
-        _filterQuery = '';
-        _countryController.text = '';
-      } else {
-        _filterQuery = country;
-        _countryController.text = country;
+  Future<void> _loadCachedLocationAndDetect() async {
+    final cached = await LocationService.getCachedCity();
+    if (cached != null) {
+      if (mounted) {
+        setState(() {
+          _currentCity = cached;
+          _isLoadingLocation = false;
+        });
       }
-    });
+    } else {
+      await _detectLocation();
+    }
   }
 
-  String? _chipSelectionForQuery(String query, List<String> options) {
-    if (CountriesCatalog.isShowAll(query)) {
-      return CountriesCatalog.allCountriesLabel;
+  Future<void> _detectLocation() async {
+    if (mounted) {
+      setState(() {
+        _isLoadingLocation = true;
+      });
     }
-    final trimmed = query.trim();
-    if (options.contains(trimmed)) {
-      return trimmed;
+
+    final city = await LocationService.detectCurrentCity();
+
+    if (mounted) {
+      setState(() {
+        _currentCity = city;
+        _isLoadingLocation = false;
+      });
     }
-    return null;
   }
 
-  Stream<List<MarketItem>> _marketsStream(List<String> countryOptions) {
-    final query = _filterQuery;
-    final useExactQuery = CountriesCatalog.isExactCountry(query, countryOptions);
-
-    Query<Map<String, dynamic>> firestoreQuery =
-        FirebaseFirestore.instance.collection('markets');
-    if (useExactQuery) {
-      firestoreQuery = firestoreQuery.where('country', isEqualTo: query.trim());
-    }
-
-    return firestoreQuery.snapshots().map((snapshot) {
-      var items = snapshot.docs
-          .map((doc) => MarketItem.fromMap(doc.id, doc.data()))
-          .toList();
-
-      if (!useExactQuery && !CountriesCatalog.isShowAll(query)) {
-        items = items
-            .where((item) => CountriesCatalog.matchesCountry(item.country, query))
-            .toList();
-      }
-
-      return items;
-    });
-  }
-
-  Stream<List<ProductItem>> _productsStream(List<String> countryOptions) {
-    final query = _filterQuery;
-    final useExactQuery = CountriesCatalog.isExactCountry(query, countryOptions);
-
-    Query<Map<String, dynamic>> firestoreQuery =
-        FirebaseFirestore.instance.collection('products');
-    if (useExactQuery) {
-      firestoreQuery = firestoreQuery.where('country', isEqualTo: query.trim());
-    }
-
-    return firestoreQuery.snapshots().map((snapshot) {
-      var items = snapshot.docs
-          .map((doc) => ProductItem.fromMap(doc.id, doc.data()))
-          .toList();
-
-      if (!useExactQuery && !CountriesCatalog.isShowAll(query)) {
-        items = items
-            .where((item) => CountriesCatalog.matchesCountry(item.country, query))
-            .toList();
-      }
-
-      return items;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return StreamBuilder<List<String>>(
-      stream: CountriesCatalog.watchOptions(),
-      builder: (context, countriesSnapshot) {
-        final countryOptions = countriesSnapshot.data ?? _countryOptions;
-        if (countriesSnapshot.hasData && countriesSnapshot.data!.isNotEmpty) {
-          _countryOptions = countriesSnapshot.data!;
-        }
-        final chipSelection = _selectedChip != null &&
-                countryOptions.contains(_selectedChip)
-            ? _selectedChip
-            : (_filterQuery.isEmpty
-                ? CountriesCatalog.allCountriesLabel
-                : _chipSelectionForQuery(_filterQuery, countryOptions));
-
+  void _showCitySelector() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.radiusLg)),
+      ),
+      builder: (context) {
         return SafeArea(
-          child: CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppTheme.spacingLg,
-                  8,
-                  AppTheme.spacingLg,
-                  0,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Select City',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18),
                 ),
-                sliver: SliverToBoxAdapter(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: StreamBuilder<String>(
-                          stream: UserGreeting.homeSubtitle(),
-                          builder: (context, greetingSnapshot) {
-                            return BrandHeaderInline(
-                              subtitle: greetingSnapshot.data ?? 'Discover markets & shops',
-                            );
-                          },
-                        ),
-                      ),
-                      _HeaderIcon(icon: Icons.search, onTap: widget.onSearchTap),
-                      const SizedBox(width: 8),
-                      _HeaderIcon(icon: Icons.receipt_long_outlined, onTap: widget.onOrdersTap),
-                      const SizedBox(width: 8),
-                      _HeaderIcon(icon: Icons.person_outline, onTap: widget.onProfileTap),
-                    ],
-                  ),
+                const SizedBox(height: 16),
+                ListTile(
+                  leading: const Icon(Icons.my_location, color: AppColors.teal),
+                  title: const Text('Auto-detect Location'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _detectLocation();
+                  },
                 ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.all(AppTheme.spacingLg),
-                sliver: SliverToBoxAdapter(
-                  child: AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SectionHead(
-                          icon: Icons.public,
-                          title: 'Explore markets',
-                          subtitle:
-                              'Choose a country, then open a market to browse shops by category.',
-                        ),
-                        OutlinedField(
-                          label: 'Country',
-                          controller: _countryController,
-                          prefixIcon: Icons.public,
-                          onChanged: _onCountryFieldChanged,
-                        ),
-                        if (_filterQuery.isNotEmpty &&
-                            _selectedChip == null &&
-                            !CountriesCatalog.isShowAll(_filterQuery)) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            'Filtering by "$_filterQuery"',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: AppColors.teal,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                          ),
-                        ],
-                        const SizedBox(height: 8),
-                        Text(
-                          'Quick select',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                        ),
-                        const SizedBox(height: 8),
-                        if (countriesSnapshot.connectionState == ConnectionState.waiting &&
-                            _countryOptions.length <= 1)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 8),
-                            child: Center(
-                              child: SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              ),
-                            ),
-                          )
-                        else
-                          FilterChipRow(
-                            options: countryOptions,
-                            selected: chipSelection,
-                            onSelected: _selectCountry,
-                          ),
-                      ],
-                    ),
-                  ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.location_city, color: AppColors.teal),
+                  title: const Text('Karachi'),
+                  onTap: () => _setManualCity('Karachi'),
                 ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacingLg),
-                sliver: SliverToBoxAdapter(
-                  child: SectionHead(
-                    icon: Icons.storefront_outlined,
-                    title: 'Markets near you',
-                    subtitle: 'Tap a card to see shops, categories, and products.',
-                  ),
+                ListTile(
+                  leading: const Icon(Icons.location_city, color: AppColors.teal),
+                  title: const Text('Lahore'),
+                  onTap: () => _setManualCity('Lahore'),
                 ),
-              ),
-              StreamBuilder<List<MarketItem>>(
-                stream: _marketsStream(countryOptions),
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return const SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.all(AppTheme.spacingLg),
-                        child: Text('Failed to load markets from Firestore.'),
-                      ),
-                    );
-                  }
-                  if (!snapshot.hasData) {
-                    return const SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.all(AppTheme.spacingLg),
-                        child: Center(child: CircularProgressIndicator()),
-                      ),
-                    );
-                  }
-
-                  final markets = snapshot.data!;
-                  if (markets.isEmpty) {
-                    return const SliverPadding(
-                      padding: EdgeInsets.symmetric(horizontal: AppTheme.spacingLg),
-                      sliver: SliverToBoxAdapter(
-                        child: _EmptyMarkets(),
-                      ),
-                    );
-                  }
-
-                  return SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacingLg),
-                    sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, i) {
-                      final market = markets[i];
-                      return MarketListTile(
-                        market: market,
-                        onTap: () => Navigator.of(context).pushNamed(
-                          ShoppandaApp.marketDetailRoute,
-                          arguments: {
-                            'marketId': market.id,
-                            'marketName': market.name,
-                            'location': market.location,
-                          },
-                        ),
-                      );
-                    },
-                        childCount: markets.length,
-                      ),
-                    ),
-                  );
-                },
-              ),
-              StreamBuilder<List<ProductItem>>(
-                stream: _productsStream(countryOptions),
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return const SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.all(AppTheme.spacingLg),
-                        child: Text('Failed to load products from Firestore.'),
-                      ),
-                    );
-                  }
-                  if (!snapshot.hasData) {
-                    return const SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 32),
-                        child: Center(
-                          child: CircularProgressIndicator(color: AppColors.teal),
-                        ),
-                      ),
-                    );
-                  }
-
-                  final products = snapshot.data!;
-                  if (products.isEmpty) {
-                    return const SliverPadding(
-                      padding: EdgeInsets.symmetric(horizontal: AppTheme.spacingLg),
-                      sliver: SliverToBoxAdapter(child: _EmptyProducts()),
-                    );
-                  }
-
-                  return SliverMainAxisGroup(
-                    slivers: [
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppTheme.spacingLg,
-                          8,
-                          AppTheme.spacingLg,
-                          8,
-                        ),
-                        sliver: SliverToBoxAdapter(
-                          child: SectionHead(
-                            icon: Icons.local_fire_department_outlined,
-                            title: 'Trending near you',
-                            subtitle: 'Popular picks from markets near you',
-                          ),
-                        ),
-                      ),
-                      SliverPadding(
-                        padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacingLg),
-                        sliver: SliverGrid(
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            mainAxisSpacing: 14,
-                            crossAxisSpacing: 14,
-                            childAspectRatio: 0.58,
-                          ),
-                          delegate: SliverChildBuilderDelegate(
-                            (context, i) {
-                              final p = products[i];
-                              return ProductCard(
-                                product: p,
-                                onTap: () => Navigator.of(context).pushNamed(
-                                  ShoppandaApp.productRoute,
-                                  arguments: p.id,
-                                ),
-                              );
-                            },
-                            childCount: products.length,
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 24)),
-            ],
+                ListTile(
+                  leading: const Icon(Icons.location_city, color: AppColors.teal),
+                  title: const Text('Islamabad'),
+                  onTap: () => _setManualCity('Islamabad'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.location_city, color: AppColors.teal),
+                  title: const Text('Multan'),
+                  onTap: () => _setManualCity('Multan'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.map, color: AppColors.teal),
+                  title: const Text('Whole Pakistan'),
+                  onTap: () => _setManualCity(null),
+                ),
+              ],
+            ),
           ),
         );
       },
+    );
+  }
+
+  Future<void> _setManualCity(String? city) async {
+    Navigator.pop(context);
+    setState(() {
+      _currentCity = city;
+      _isLoadingLocation = false;
+    });
+    if (city != null) {
+      await LocationService.cacheCity(city);
+    } else {
+      await LocationService.clearCachedCity();
+    }
+  }
+
+  Stream<List<MarketItem>> _marketsStream(String? city) {
+    var query = FirebaseFirestore.instance
+        .collection('markets')
+        .where('country', isEqualTo: 'Pakistan');
+    
+    if (city != null && city.trim().isNotEmpty && city != 'Pakistan') {
+      query = query.where('city', isEqualTo: city);
+    }
+
+    return query.snapshots().map((snapshot) {
+      return snapshot.docs
+          .map((doc) => MarketItem.fromMap(doc.id, doc.data()))
+          .toList();
+    });
+  }
+
+
+  @override
+  Widget build(BuildContext context) {
+    final cityName = _currentCity ?? 'Pakistan';
+
+    return SafeArea(
+      child: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppTheme.spacingLg,
+              8,
+              AppTheme.spacingLg,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: StreamBuilder<String>(
+                      stream: UserGreeting.homeSubtitle(),
+                      builder: (context, greetingSnapshot) {
+                        return BrandHeaderInline(
+                          subtitle: greetingSnapshot.data ?? 'Discover markets & shops',
+                        );
+                      },
+                    ),
+                  ),
+                  _HeaderIcon(icon: Icons.search, onTap: widget.onSearchTap),
+                  const SizedBox(width: 8),
+                  _HeaderIcon(icon: Icons.receipt_long_outlined, onTap: widget.onOrdersTap),
+                  const SizedBox(width: 8),
+                  _HeaderIcon(icon: Icons.person_outline, onTap: widget.onProfileTap),
+                ],
+              ),
+            ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 16)),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacingLg),
+            sliver: SliverToBoxAdapter(
+              child: GestureDetector(
+                onTap: _showCitySelector,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.borderInput.withValues(alpha: 0.5)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.location_on, color: AppColors.teal, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Showing markets in: $cityName',
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.text,
+                          ),
+                        ),
+                      ),
+                      const Icon(Icons.arrow_drop_down, color: AppColors.textLight, size: 20),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 16)),
+          if (_isLoadingLocation)
+            const SliverFillRemaining(
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CircularProgressIndicator(color: AppColors.teal),
+                    SizedBox(height: 16),
+                    Text(
+                      'Locating markets in your area...',
+                      style: TextStyle(color: AppColors.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else ...[
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacingLg),
+              sliver: SliverToBoxAdapter(
+                child: SectionHead(
+                  icon: Icons.storefront_outlined,
+                  title: 'Markets in $cityName',
+                  subtitle: 'Tap a card to see shops, categories, and products.',
+                ),
+              ),
+            ),
+            StreamBuilder<List<MarketItem>>(
+              stream: _marketsStream(_currentCity),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.all(AppTheme.spacingLg),
+                      child: Text('Failed to load markets from Firestore.'),
+                    ),
+                  );
+                }
+                if (!snapshot.hasData) {
+                  return const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.all(AppTheme.spacingLg),
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                  );
+                }
+
+                final markets = snapshot.data!;
+                if (markets.isEmpty) {
+                  return SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacingLg),
+                    sliver: SliverToBoxAdapter(
+                      child: _EmptyMarkets(city: cityName),
+                    ),
+                  );
+                }
+
+                return SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacingLg),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, i) {
+                        final market = markets[i];
+                        return MarketListTile(
+                          market: market,
+                          onTap: () => Navigator.of(context).pushNamed(
+                            ShoppandaApp.marketDetailRoute,
+                            arguments: {
+                              'marketId': market.id,
+                              'marketName': market.name,
+                              'location': market.location,
+                            },
+                          ),
+                        );
+                      },
+                      childCount: markets.length,
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 24)),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -395,7 +330,7 @@ class _HeaderIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white.withValues(alpha: 0.75),
+      color: AppColors.surface,
       shape: const CircleBorder(),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -415,36 +350,11 @@ class _HeaderIcon extends StatelessWidget {
   }
 }
 
-class _EmptyProducts extends StatelessWidget {
-  const _EmptyProducts();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24),
-      child: Column(
-        children: [
-          const Icon(Icons.local_fire_department_outlined, size: 40, color: AppColors.teal),
-          const SizedBox(height: 12),
-          Text(
-            'No trending products available right now',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 16),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Try a different country filter, or explore markets to discover new items.',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class _EmptyMarkets extends StatelessWidget {
-  const _EmptyMarkets();
+  const _EmptyMarkets({required this.city});
+
+  final String city;
 
   @override
   Widget build(BuildContext context) {
@@ -469,7 +379,7 @@ class _EmptyMarkets extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Try another country filter, or check back soon as new markets are added.',
+            'Check back soon as new markets are added in $city.',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
