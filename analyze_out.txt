@@ -1,0 +1,11 @@
+﻿Analyzing Shop-Panda...                                         
+
+   info - Statements in an if should be enclosed in a block - lib\screens\home\home_screen.dart:69:18 - curly_braces_in_flow_control_structures
+
+flutter : 1 issue found. (ran in 23.7s)
+At line:1 char:1
++ flutter analyze --no-pub 2>&1 | Out-File -FilePath "analyze_out.txt"  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (1 issue found. (ran in 23.7s):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

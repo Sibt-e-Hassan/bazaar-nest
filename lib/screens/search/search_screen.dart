@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:shop_pandaa/app.dart';
-import 'package:shop_pandaa/data/models.dart';
-import 'package:shop_pandaa/services/location_service.dart';
-import 'package:shop_pandaa/theme/app_colors.dart';
-import 'package:shop_pandaa/theme/app_theme.dart';
-import 'package:shop_pandaa/utils/catalog_search.dart';
-import 'package:shop_pandaa/widgets/app_card.dart';
-import 'package:shop_pandaa/widgets/filter_chip.dart';
-import 'package:shop_pandaa/widgets/gradient_scaffold.dart';
-import 'package:shop_pandaa/widgets/product_card.dart';
-import 'package:shop_pandaa/widgets/product_network_image.dart';
-import 'package:shop_pandaa/widgets/section_head.dart';
+import 'package:bazaarnest/app.dart';
+import 'package:bazaarnest/data/models.dart';
+import 'package:bazaarnest/services/location_service.dart';
+import 'package:bazaarnest/theme/app_colors.dart';
+import 'package:bazaarnest/theme/app_theme.dart';
+import 'package:bazaarnest/utils/catalog_search.dart';
+import 'package:bazaarnest/widgets/app_card.dart';
+import 'package:bazaarnest/widgets/filter_chip.dart';
+import 'package:bazaarnest/widgets/gradient_scaffold.dart';
+import 'package:bazaarnest/widgets/product_card.dart';
+import 'package:bazaarnest/widgets/product_network_image.dart';
+import 'package:bazaarnest/widgets/section_head.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key, this.onClose});
@@ -92,7 +92,7 @@ class _SearchScreenState extends State<SearchScreen> {
           }
 
           if (_isLoadingLocation || !catalogSnapshot.hasData) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.teal));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
 
           final catalog = catalogSnapshot.data!;
@@ -196,7 +196,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     (shop) => _SearchShopTile(
                       shop: shop,
                       onTap: () => Navigator.of(context).pushNamed(
-                        ShoppandaApp.shopDetailRoute,
+                        BazaarNestApp.shopDetailRoute,
                         arguments: {
                           'shopId': shop.id,
                           'shopName': shop.name,
@@ -225,7 +225,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       return ProductCard(
                         product: product,
                         onTap: () => Navigator.of(context).pushNamed(
-                          ShoppandaApp.productRoute,
+                          BazaarNestApp.productRoute,
                           arguments: product.id,
                         ),
                       );
@@ -256,8 +256,8 @@ class _SearchBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.borderInput.withValues(alpha: 0.6)),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: AppColors.borderInput),
         boxShadow: AppColors.cardShadow,
       ),
       child: TextField(
@@ -338,7 +338,7 @@ class _SearchShopTile extends StatelessWidget {
                                 '#$tag',
                                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                       fontSize: 10,
-                                      color: AppColors.teal,
+                                      color: AppColors.primary,
                                       fontWeight: FontWeight.w600,
                                     ),
                               ),
@@ -374,10 +374,10 @@ class _EmptySearchPrompt extends StatelessWidget {
             shape: BoxShape.circle,
             boxShadow: AppColors.cardShadow,
           ),
-          child: const Icon(Icons.manage_search, size: 36, color: AppColors.teal),
+          child: const Icon(Icons.manage_search_rounded, size: 36, color: AppColors.primary),
         ),
         const SizedBox(height: 20),
-        Text('Search Shop Panda', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 18)),
+        Text('Search BazaarNest', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 18)),
         const SizedBox(height: 8),
         Text(
           'Type a shop or product name to find listings across our markets.',

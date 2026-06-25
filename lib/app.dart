@@ -1,19 +1,19 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:shop_pandaa/screens/auth/create_account_screen.dart';
-import 'package:shop_pandaa/screens/auth/forgot_password_screen.dart';
-import 'package:shop_pandaa/screens/auth/sign_in_screen.dart';
-import 'package:shop_pandaa/screens/market/market_detail_screen.dart';
-import 'package:shop_pandaa/screens/shop/shop_detail_screen.dart';
-import 'package:shop_pandaa/screens/orders/orders_screen.dart';
-import 'package:shop_pandaa/screens/product/product_detail_screen.dart';
-import 'package:shop_pandaa/screens/shell/main_shell.dart';
-import 'package:shop_pandaa/theme/app_theme.dart';
-import 'package:shop_pandaa/widgets/auth_gate.dart';
-import 'package:shop_pandaa/widgets/cart_scope.dart';
+import 'package:bazaarnest/screens/auth/create_account_screen.dart';
+import 'package:bazaarnest/screens/auth/forgot_password_screen.dart';
+import 'package:bazaarnest/screens/auth/sign_in_screen.dart';
+import 'package:bazaarnest/screens/market/market_detail_screen.dart';
+import 'package:bazaarnest/screens/shop/shop_detail_screen.dart';
+import 'package:bazaarnest/screens/orders/orders_screen.dart';
+import 'package:bazaarnest/screens/product/product_detail_screen.dart';
+import 'package:bazaarnest/screens/shell/main_shell.dart';
+import 'package:bazaarnest/theme/app_theme.dart';
+import 'package:bazaarnest/widgets/auth_gate.dart';
+import 'package:bazaarnest/widgets/cart_scope.dart';
 
-class ShoppandaApp extends StatelessWidget {
-  const ShoppandaApp({super.key});
+class BazaarNestApp extends StatelessWidget {
+  const BazaarNestApp({super.key});
 
   static const signInRoute = '/';
   static const createAccountRoute = '/create-account';
@@ -28,7 +28,7 @@ class ShoppandaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return CartScope(
       child: MaterialApp(
-      title: 'Shop Panda',
+      title: 'BazaarNest',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       home: const AuthGate(),

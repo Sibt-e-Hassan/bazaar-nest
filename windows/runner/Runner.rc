@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "shop_pandaa" "\0"
+            VALUE "CompanyName", "BzNest Technologies" "\0"
+            VALUE "FileDescription", "BazaarNest" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "shop_pandaa" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "shop_pandaa.exe" "\0"
-            VALUE "ProductName", "shop_pandaa" "\0"
+            VALUE "InternalName", "bazaarnest" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 BzNest Technologies. All rights reserved." "\0"
+            VALUE "OriginalFilename", "bazaarnest.exe" "\0"
+            VALUE "ProductName", "BazaarNest" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

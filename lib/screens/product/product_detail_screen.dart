@@ -1,13 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:shop_pandaa/data/models.dart';
-import 'package:shop_pandaa/theme/app_colors.dart';
-import 'package:shop_pandaa/theme/app_theme.dart';
-import 'package:shop_pandaa/widgets/app_card.dart';
-import 'package:shop_pandaa/widgets/cart_scope.dart';
-import 'package:shop_pandaa/widgets/gradient_scaffold.dart';
-import 'package:shop_pandaa/widgets/primary_button.dart';
-import 'package:shop_pandaa/widgets/product_network_image.dart';
+import 'package:bazaarnest/data/models.dart';
+import 'package:bazaarnest/theme/app_colors.dart';
+import 'package:bazaarnest/theme/app_theme.dart';
+import 'package:bazaarnest/widgets/app_card.dart';
+import 'package:bazaarnest/widgets/cart_scope.dart';
+import 'package:bazaarnest/widgets/gradient_scaffold.dart';
+import 'package:bazaarnest/widgets/primary_button.dart';
+import 'package:bazaarnest/widgets/product_network_image.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   const ProductDetailScreen({super.key, required this.productId});
@@ -88,9 +88,9 @@ class ProductDetailScreen extends StatelessWidget {
               Text(
                 product.shopName.toUpperCase(),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.teal,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.6,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
                     ),
               ),
               const SizedBox(height: 6),

@@ -1,11 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:shop_pandaa/data/models.dart';
-import 'package:shop_pandaa/theme/app_colors.dart';
-import 'package:shop_pandaa/theme/app_theme.dart';
-import 'package:shop_pandaa/widgets/app_card.dart';
-import 'package:shop_pandaa/widgets/gradient_scaffold.dart';
+import 'package:bazaarnest/data/models.dart';
+import 'package:bazaarnest/theme/app_colors.dart';
+import 'package:bazaarnest/theme/app_theme.dart';
+import 'package:bazaarnest/widgets/app_card.dart';
+import 'package:bazaarnest/widgets/gradient_scaffold.dart';
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
 
@@ -55,7 +55,7 @@ class OrdersScreen extends StatelessWidget {
                 }
 
                 if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator(color: AppColors.teal));
+                  return const Center(child: CircularProgressIndicator(color: AppColors.primary));
                 }
 
                 final orders = snapshot.data!;
@@ -118,7 +118,7 @@ class _OrderCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.receipt_long_outlined, color: AppColors.teal, size: 22),
+              const Icon(Icons.receipt_long_outlined, color: AppColors.primary, size: 22),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -137,7 +137,7 @@ class _OrderCard extends StatelessWidget {
                     order.status!.toUpperCase(),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: AppColors.tealDark,
+                          color: AppColors.primaryDark,
                           fontSize: 10,
                         ),
                   ),

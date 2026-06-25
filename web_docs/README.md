@@ -1,4 +1,4 @@
-# Shoppanda legal pages (Surge deployment)
+# bazaarnest legal pages (Surge deployment)
 
 Deploy the **privacy** and **terms** folders as separate Surge sites for Google Play–ready URLs.
 
@@ -11,10 +11,10 @@ surge login
 
 # From project root — deploy Privacy Policy
 cd web_docs
-surge privacy/ shoppanda-privacy.surge.sh
+surge privacy/ bazaarnest-privacy.surge.sh
 
 # Deploy Terms of Service (use a different subdomain)
-surge terms/ shoppanda-terms.surge.sh
+surge terms/ bazaarnest-terms.surge.sh
 ```
 
 After deploy, update `lib/config/legal_urls.dart` if your subdomains differ.
@@ -23,7 +23,7 @@ After deploy, update `lib/config/legal_urls.dart` if your subdomains differ.
 
 | Document        | Example URL                          |
 |-----------------|--------------------------------------|
-| Privacy Policy  | https://shoppanda-privacy.surge.sh   |
-| Terms of Service| https://shoppanda-terms.surge.sh     |
+| Privacy Policy  | https://bazaarnest-privacy.surge.sh   |
+| Terms of Service| https://bazaarnest-terms.surge.sh     |
 
 Full policy text lives in `privacy/index.html` and `terms/index.html`.

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:shop_pandaa/config/legal_urls.dart';
-import 'package:shop_pandaa/theme/app_colors.dart';
-import 'package:shop_pandaa/theme/app_theme.dart';
-import 'package:shop_pandaa/utils/url_opener.dart';
-import 'package:shop_pandaa/widgets/primary_button.dart';
+import 'package:bazaarnest/config/legal_urls.dart';
+import 'package:bazaarnest/theme/app_colors.dart';
+import 'package:bazaarnest/theme/app_theme.dart';
+import 'package:bazaarnest/utils/url_opener.dart';
+import 'package:bazaarnest/widgets/primary_button.dart';
 
 /// Bottom sheet with in-app and email options for account deletion.
 Future<void> showAccountDeletionSheet(BuildContext context) {
@@ -30,7 +30,7 @@ Future<void> showAccountDeletionSheet(BuildContext context) {
             Text('Delete your account', style: Theme.of(sheetContext).textTheme.titleMedium),
             const SizedBox(height: 12),
             Text(
-              'You can permanently delete your Shop Panda account from the app:',
+              'You can permanently delete your BazaarNest account from the app:',
               style: Theme.of(sheetContext).textTheme.bodyMedium,
             ),
             const SizedBox(height: 12),
@@ -50,7 +50,7 @@ Future<void> showAccountDeletionSheet(BuildContext context) {
               LegalUrls.supportEmail,
               style: Theme.of(sheetContext).textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: AppColors.tealDark,
+                    color: AppColors.primaryDark,
                   ),
             ),
             const SizedBox(height: 20),
@@ -60,7 +60,7 @@ Future<void> showAccountDeletionSheet(BuildContext context) {
                 Navigator.of(sheetContext).pop();
                 openSupportEmail(
                   context,
-                  subject: 'Shop Panda account deletion request',
+                  subject: 'BazaarNest account deletion request',
                 );
               },
             ),

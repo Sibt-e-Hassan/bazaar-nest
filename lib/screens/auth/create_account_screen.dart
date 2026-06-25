@@ -1,17 +1,15 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:shop_pandaa/theme/app_colors.dart';
-import 'package:shop_pandaa/theme/app_theme.dart';
-import 'package:shop_pandaa/widgets/app_card.dart';
-import 'package:shop_pandaa/widgets/auth_extras.dart';
-import 'package:shop_pandaa/widgets/brand_header.dart';
-import 'package:shop_pandaa/widgets/gradient_scaffold.dart';
-import 'package:shop_pandaa/widgets/outlined_field.dart';
-import 'package:shop_pandaa/config/legal_urls.dart';
-import 'package:shop_pandaa/utils/auth_messages.dart';
-import 'package:shop_pandaa/widgets/legal_link.dart';
-import 'package:shop_pandaa/widgets/primary_button.dart';
+import 'package:bazaarnest/app.dart';
+import 'package:bazaarnest/config/legal_urls.dart';
+import 'package:bazaarnest/theme/app_colors.dart';
+import 'package:bazaarnest/theme/app_theme.dart';
+import 'package:bazaarnest/utils/auth_messages.dart';
+import 'package:bazaarnest/widgets/legal_link.dart';
+import 'package:bazaarnest/widgets/outlined_field.dart';
+import 'package:bazaarnest/widgets/primary_button.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class CreateAccountScreen extends StatefulWidget {
   const CreateAccountScreen({super.key});
@@ -30,9 +28,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
   Future<void> _createAccount() async {
     if (!_termsAccepted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please accept Terms and Privacy Policy first.')),
-      );
+      _showSnack('Please accept Terms and Privacy Policy first.');
       return;
     }
 
@@ -41,9 +37,11 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     final password = _password.text.trim();
 
     if (fullName.isEmpty || email.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill in name, email, and password.')),
-      );
+      _showSnack('Please fill in name, email, and password.');
+      return;
+    }
+    if (password.length < 6) {
+      _showSnack('Password must be at least 6 characters.');
       return;
     }
 
@@ -57,32 +55,35 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       await credential.user?.updateDisplayName(fullName);
 
       if (credential.user != null) {
-        await FirebaseFirestore.instance.collection('users').doc(credential.user!.uid).set({
+        await FirebaseFirestore.instance
+            .collection('users')
+            .doc(credential.user!.uid)
+            .set({
           'fullName': fullName,
           'email': email,
           'createdAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
       }
 
+      if (!mounted) return;
+      // Explicit redirect after registration
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        BazaarNestApp.mainRoute,
+        (route) => false,
+      );
     } on FirebaseAuthException catch (e) {
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyAuthErrorMessage(e))),
-      );
+      if (!mounted) return;
+      _showSnack(friendlyAuthErrorMessage(e));
     } catch (e) {
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyGenericAuthError(e))),
-      );
+      if (!mounted) return;
+      _showSnack(friendlyGenericAuthError(e));
     } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+      if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  void _showSnack(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
   @override
@@ -95,119 +96,163 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return GradientScaffold(
+    return Scaffold(
+      backgroundColor: AppColors.bgPage,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacingLg),
           child: Column(
             children: [
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.arrow_back),
-                  color: AppColors.text,
+              // ── Hero header ──────────────────────────────────────────────
+              Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  gradient: AppColors.heroGradient,
+                  borderRadius: BorderRadius.vertical(
+                    bottom: Radius.circular(36),
+                  ),
                 ),
-              ),
-              const BrandHeaderCenter(
-                subtitle: 'Create an account to browse markets and send inquiries.',
-              ),
-              AppCard(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    OutlinedField(
-                      label: 'Full name',
-                      controller: _name,
-                      prefixIcon: Icons.person_outline,
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                          color: Colors.white, size: 20),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.white.withValues(alpha: 0.15),
+                      ),
                     ),
                     const SizedBox(height: 16),
-                    OutlinedField(
-                      label: 'Email',
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      prefixIcon: Icons.mail_outline,
+                    Text(
+                      'Join BazaarNest',
+                      style: GoogleFonts.poppins(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        height: 1.1,
+                      ),
                     ),
-                    const SizedBox(height: 16),
-                    OutlinedField(
-                      label: 'Password',
-                      controller: _password,
-                      obscureText: true,
-                      showToggle: true,
-                      prefixIcon: Icons.lock_outline,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text('Legal & optional diagnostics', style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 16),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Checkbox(
-                          value: _termsAccepted,
-                          activeColor: Theme.of(context).colorScheme.primary,
-                          onChanged: (v) => setState(() => _termsAccepted = v ?? false),
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'I have read and agree to the Terms of Service and Privacy Policy. This is required to create an account.',
-                                style: Theme.of(context).textTheme.bodyMedium,
-                              ),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 12,
-                                children: [
-                                  LegalLinkText(
-                                    label: 'Terms of Service',
-                                    url: LegalUrls.termsOfService,
-                                  ),
-                                  LegalLinkText(
-                                    label: 'Privacy Policy',
-                                    url: LegalUrls.privacyPolicy,
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    PrimaryButton(
-                      label: 'Create account',
-                      isLoading: _isLoading,
-                      onPressed: _isLoading ? () {} : () => _createAccount(),
-                    ),
-                    const SizedBox(height: 16),
-                    Center(
-                      child: GestureDetector(
-                        onTap: () => Navigator.of(context).pop(),
-                        child: Text(
-                          'Already have an account? Sign in',
-                          style: AppTheme.link.copyWith(color: Theme.of(context).colorScheme.primary),
-                        ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Create an account to browse markets\nand build your inquiry cart.',
+                      style: GoogleFonts.inter(
+                        fontSize: 15,
+                        color: Colors.white.withValues(alpha: 0.82),
+                        height: 1.5,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
-              const LegalBlock(),
-              const SizedBox(height: 24),
+
+              // ── Form ────────────────────────────────────────────────────
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    OutlinedField(
+                      label: 'Full name',
+                      controller: _name,
+                      prefixIcon: Icons.person_outline_rounded,
+                      textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: 14),
+                    OutlinedField(
+                      label: 'Email address',
+                      controller: _email,
+                      keyboardType: TextInputType.emailAddress,
+                      prefixIcon: Icons.mail_outline_rounded,
+                      textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: 14),
+                    OutlinedField(
+                      label: 'Password (min 6 characters)',
+                      controller: _password,
+                      obscureText: true,
+                      showToggle: true,
+                      prefixIcon: Icons.lock_outline_rounded,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _createAccount(),
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Terms checkbox
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.primarySoft,
+                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                        border: Border.all(color: AppColors.borderInput),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Checkbox(
+                            value: _termsAccepted,
+                            onChanged: (v) =>
+                                setState(() => _termsAccepted = v ?? false),
+                            activeColor: AppColors.primary,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(4)),
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'I agree to the Terms of Service and Privacy Policy',
+                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                        color: AppColors.text,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                ),
+                                const SizedBox(height: 6),
+                                Wrap(
+                                  spacing: 12,
+                                  children: [
+                                    LegalLinkText(
+                                      label: 'Terms of Service',
+                                      url: LegalUrls.termsOfService,
+                                    ),
+                                    LegalLinkText(
+                                      label: 'Privacy Policy',
+                                      url: LegalUrls.privacyPolicy,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    PrimaryButton(
+                      label: 'Create account',
+                      isLoading: _isLoading,
+                      onPressed: _createAccount,
+                    ),
+                    const SizedBox(height: 20),
+                    Center(
+                      child: GestureDetector(
+                        onTap: () => Navigator.of(context).pop(),
+                        child: Text(
+                          'Already have an account? Sign in',
+                          style: AppTheme.link,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
       ),
     );
   }
-
 }

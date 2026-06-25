@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:shop_pandaa/theme/app_colors.dart';
+import 'package:bazaarnest/theme/app_colors.dart';
 
 /// Loads a product image from Firestore `imageUrl` with loading and error states.
 class ProductNetworkImage extends StatelessWidget {
@@ -52,7 +52,7 @@ class ProductNetworkImage extends StatelessWidget {
         height: 28,
         child: CircularProgressIndicator(
           strokeWidth: 2.5,
-          color: AppColors.teal,
+          color: AppColors.primary,
         ),
       ),
     );

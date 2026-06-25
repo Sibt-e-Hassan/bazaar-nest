@@ -1,13 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shop_pandaa/app.dart';
-import 'package:shop_pandaa/data/models.dart';
-import 'package:shop_pandaa/theme/app_colors.dart';
-import 'package:shop_pandaa/theme/app_theme.dart';
-import 'package:shop_pandaa/widgets/app_card.dart';
-import 'package:shop_pandaa/widgets/gradient_scaffold.dart';
-import 'package:shop_pandaa/widgets/section_head.dart';
+import 'package:bazaarnest/app.dart';
+import 'package:bazaarnest/data/models.dart';
+import 'package:bazaarnest/theme/app_colors.dart';
+import 'package:bazaarnest/theme/app_theme.dart';
+import 'package:bazaarnest/widgets/app_card.dart';
+import 'package:bazaarnest/widgets/gradient_scaffold.dart';
+import 'package:bazaarnest/widgets/section_head.dart';
 
 class MarketDetailScreen extends StatefulWidget {
   const MarketDetailScreen({
@@ -161,16 +161,16 @@ class _MarketDetailScreenState extends State<MarketDetailScreen> {
                   duration: const Duration(milliseconds: 200),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
-                    color: isSelected ? AppColors.teal : AppColors.surface,
+                    color: isSelected ? AppColors.primary : AppColors.surface,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: isSelected ? AppColors.tealMid : AppColors.borderInput.withValues(alpha: 0.8),
+                      color: isSelected ? AppColors.primary : AppColors.borderInput.withValues(alpha: 0.8),
                       width: 1.5,
                     ),
                     boxShadow: isSelected
                         ? [
                             BoxShadow(
-                              color: AppColors.teal.withValues(alpha: 0.25),
+                              color: AppColors.primary.withValues(alpha: 0.25),
                               blurRadius: 8,
                               offset: const Offset(0, 4),
                             )
@@ -183,7 +183,7 @@ class _MarketDetailScreenState extends State<MarketDetailScreen> {
                       Icon(
                         icon,
                         size: 18,
-                        color: isSelected ? Colors.white : AppColors.teal,
+                        color: isSelected ? Colors.white : AppColors.primary,
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -213,11 +213,11 @@ class _MarketDetailScreenState extends State<MarketDetailScreen> {
       decoration: BoxDecoration(
         color: AppColors.primarySoft.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.teal.withValues(alpha: 0.3)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.tag, size: 18, color: AppColors.teal),
+          const Icon(Icons.tag, size: 18, color: AppColors.primary),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -225,7 +225,7 @@ class _MarketDetailScreenState extends State<MarketDetailScreen> {
               style: GoogleFonts.inter(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: AppColors.tealDark,
+                color: AppColors.primaryDark,
               ),
             ),
           ),
@@ -238,7 +238,7 @@ class _MarketDetailScreenState extends State<MarketDetailScreen> {
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: const BoxDecoration(
-                color: AppColors.teal,
+                color: AppColors.primary,
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.close, size: 12, color: Colors.white),
@@ -273,7 +273,7 @@ class _MarketDetailScreenState extends State<MarketDetailScreen> {
           }
 
           if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.teal));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
 
           final shops = snapshot.data!;
@@ -284,7 +284,7 @@ class _MarketDetailScreenState extends State<MarketDetailScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.storefront_outlined, size: 48, color: AppColors.teal),
+                    const Icon(Icons.storefront_outlined, size: 48, color: AppColors.primary),
                     const SizedBox(height: 16),
                     Text(
                       'No shops in this market yet',
@@ -292,7 +292,7 @@ class _MarketDetailScreenState extends State<MarketDetailScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'No shops are listed for this market yet. Check back soon as new sellers join Shop Panda.',
+                      'No shops are listed for this market yet. Check back soon as new sellers join BazaarNest.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
@@ -341,7 +341,7 @@ class _MarketDetailScreenState extends State<MarketDetailScreen> {
                       '${filteredShops.length} shops shown',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.w600,
-                            color: AppColors.teal,
+                            color: AppColors.primary,
                           ),
                     ),
                   ],
@@ -362,7 +362,7 @@ class _MarketDetailScreenState extends State<MarketDetailScreen> {
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.8,
-                            color: AppColors.teal,
+                            color: AppColors.primary,
                           ),
                     ),
                   ),
@@ -377,7 +377,7 @@ class _MarketDetailScreenState extends State<MarketDetailScreen> {
                         });
                       },
                       onTap: () => Navigator.of(context).pushNamed(
-                        ShoppandaApp.shopDetailRoute,
+                        BazaarNestApp.shopDetailRoute,
                         arguments: {
                           'shopId': shop.id,
                           'shopName': shop.name,
@@ -470,11 +470,11 @@ class _ShopListTile extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
                                   color: isSelectedTag
-                                      ? AppColors.teal
+                                      ? AppColors.primary
                                       : AppColors.primarySoft.withValues(alpha: 0.3),
                                   borderRadius: BorderRadius.circular(6),
                                   border: Border.all(
-                                    color: isSelectedTag ? AppColors.tealMid : Colors.transparent,
+                                    color: isSelectedTag ? AppColors.primary : Colors.transparent,
                                     width: 1,
                                   ),
                                 ),
@@ -483,7 +483,7 @@ class _ShopListTile extends StatelessWidget {
                                   style: GoogleFonts.inter(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w600,
-                                    color: isSelectedTag ? Colors.white : AppColors.teal,
+                                    color: isSelectedTag ? Colors.white : AppColors.primary,
                                   ),
                                 ),
                               ),
@@ -519,7 +519,7 @@ class _ShopListTile extends StatelessWidget {
           ],
         ),
       ),
-      child: const Icon(Icons.storefront, color: AppColors.teal, size: 28),
+      child: const Icon(Icons.storefront, color: AppColors.primary, size: 28),
     );
   }
 }
@@ -551,7 +551,7 @@ class _EmptyShopsFilter extends StatelessWidget {
           ElevatedButton(
             onPressed: onClear,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.teal,
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),

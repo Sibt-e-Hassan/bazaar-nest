@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:shop_pandaa/app.dart';
-import 'package:shop_pandaa/data/models.dart';
-import 'package:shop_pandaa/services/cart_service.dart';
-import 'package:shop_pandaa/theme/app_colors.dart';
-import 'package:shop_pandaa/theme/app_theme.dart';
-import 'package:shop_pandaa/widgets/cart_scope.dart';
-import 'package:shop_pandaa/widgets/primary_button.dart';
-import 'package:shop_pandaa/widgets/product_network_image.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:bazaarnest/app.dart';
+import 'package:bazaarnest/data/models.dart';
+import 'package:bazaarnest/services/cart_service.dart';
+import 'package:bazaarnest/theme/app_colors.dart';
+import 'package:bazaarnest/theme/app_theme.dart';
+import 'package:bazaarnest/widgets/cart_scope.dart';
+import 'package:bazaarnest/widgets/primary_button.dart';
+import 'package:bazaarnest/widgets/product_network_image.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -22,23 +23,22 @@ class _CartScreenState extends State<CartScreen> {
     setState(() => _isSubmitting = true);
     try {
       final orderId = await cart.submitInquiry();
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Inquiry sent successfully (#${orderId.substring(0, 6)}).')),
+        SnackBar(
+          content: Text('Inquiry sent ✓  (#${orderId.substring(0, 6)})'),
+          backgroundColor: AppColors.success,
+        ),
       );
     } catch (error) {
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString().replaceFirst('StateError: ', ''))),
+        SnackBar(
+          content: Text(error.toString().replaceFirst('StateError: ', '')),
+        ),
       );
     } finally {
-      if (mounted) {
-        setState(() => _isSubmitting = false);
-      }
+      if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
@@ -55,42 +55,94 @@ class _CartScreenState extends State<CartScreen> {
         return SafeArea(
           child: items.isEmpty
               ? const _EmptyCart()
-              : ListView(
-                  padding: const EdgeInsets.all(AppTheme.spacingLg),
-                  children: [
-                    Text('Cart', style: Theme.of(context).textTheme.titleLarge),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Saved products ready for a non-binding shop inquiry',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: 20),
-                    ...items.map(
-                      (line) => _CartLineTile(
-                        line: line,
-                        onRemove: () => cart.removeItem(line.productId),
-                        onOpenProduct: () => Navigator.of(context).pushNamed(
-                          ShoppandaApp.productRoute,
-                          arguments: line.productId,
+              : CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('My Cart',
+                                style: Theme.of(context).textTheme.titleLarge),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Products queued for a non-binding inquiry',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: 20),
+                          ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      '${cart.itemCount} items · ${CartService.formatOrderTotal(items)}',
-                      style: Theme.of(context).textTheme.bodySmall,
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      sliver: SliverList(
+                        delegate: SliverChildBuilderDelegate(
+                          (context, i) => _CartLineTile(
+                            line: items[i],
+                            onRemove: () => cart.removeItem(items[i].productId),
+                            onOpenProduct: () => Navigator.of(context).pushNamed(
+                              BazaarNestApp.productRoute,
+                              arguments: items[i].productId,
+                            ),
+                          ),
+                          childCount: items.length,
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 20),
-                    PrimaryButton(
-                      label: 'Send inquiry',
-                      isLoading: isBusy,
-                      onPressed: isBusy ? () {} : () => _submitInquiry(cart),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Inquiries are non-binding. Shops will follow up outside the app.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall,
+                    SliverPadding(
+                      padding: const EdgeInsets.all(20),
+                      sliver: SliverToBoxAdapter(
+                        child: Container(
+                          padding: const EdgeInsets.all(18),
+                          decoration: BoxDecoration(
+                            color: AppColors.primarySoft,
+                            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                            border: Border.all(color: AppColors.borderInput),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text('Total estimate',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(fontWeight: FontWeight.w600)),
+                                  Text(
+                                    CartService.formatOrderTotal(items),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(color: AppColors.primary),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${cart.itemCount} item${cart.itemCount != 1 ? 's' : ''}',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                              const SizedBox(height: 16),
+                              PrimaryButton(
+                                label: 'Send inquiry',
+                                isLoading: isBusy,
+                                onPressed: isBusy ? () {} : () => _submitInquiry(cart),
+                                icon: Icons.send_rounded,
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                'Inquiries are non-binding. Shops will follow up outside the app.',
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -115,62 +167,86 @@ class _CartLineTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final product = line.product;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GestureDetector(
-            onTap: onOpenProduct,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: SizedBox(
-                width: 72,
-                height: 72,
-                child: ProductNetworkImage(
-                  imageUrl: product.imageUrl,
-                  borderRadius: BorderRadius.circular(12),
-                  fit: BoxFit.cover,
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.cardShadow,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GestureDetector(
+              onTap: onOpenProduct,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  width: 76,
+                  height: 76,
+                  child: ProductNetworkImage(
+                    imageUrl: product.imageUrl,
+                    borderRadius: BorderRadius.circular(12),
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                GestureDetector(
-                  onTap: onOpenProduct,
-                  child: Text(
-                    product.title,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  GestureDetector(
+                    onTap: onOpenProduct,
+                    child: Text(
+                      product.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.text,
+                        height: 1.3,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${product.shopName} · ${product.priceLabel}'
+                    '${line.quantity > 1 ? ' · Qty ${line.quantity}' : ''}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${product.shopName} · ${product.priceLabel}${line.quantity > 1 ? ' · Qty ${line.quantity}' : ''}',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 8),
-                TextButton.icon(
-                  onPressed: onRemove,
-                  icon: const Icon(Icons.delete_outline, size: 18),
-                  label: const Text('Remove'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.danger,
-                    padding: EdgeInsets.zero,
-                    visualDensity: VisualDensity.compact,
+                  const SizedBox(height: 8),
+                  GestureDetector(
+                    onTap: onRemove,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.delete_outline_rounded,
+                            size: 16, color: AppColors.danger),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Remove',
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.danger,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -184,16 +260,26 @@ class _EmptyCart extends StatelessWidget {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppTheme.spacingLg),
       child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.55,
+        height: MediaQuery.sizeOf(context).height * 0.6,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.shopping_cart_outlined, size: 56, color: AppColors.textLight),
-            const SizedBox(height: 16),
-            Text('Your cart is empty', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
+            Container(
+              width: 100,
+              height: 100,
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.shopping_bag_outlined,
+                  size: 44, color: AppColors.primary),
+            ),
+            const SizedBox(height: 24),
+            Text('Your cart is empty',
+                style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 10),
             Text(
-              'Browse products and tap Add to cart to build an inquiry.',
+              'Browse products and tap "Add to cart"\nto build your inquiry.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium,
             ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shop_pandaa/theme/app_colors.dart';
+import 'package:bazaarnest/theme/app_colors.dart';
 
 class FilterChipRow extends StatelessWidget {
   const FilterChipRow({
@@ -32,7 +32,7 @@ class FilterChipRow extends StatelessWidget {
                 color: active ? AppColors.primarySoft.withValues(alpha: 0.5) : AppColors.surface,
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(
-                  color: active ? AppColors.teal : AppColors.borderInput,
+                  color: active ? AppColors.primary : AppColors.borderInput,
                   width: 1.5,
                 ),
                 boxShadow: [
@@ -51,7 +51,7 @@ class FilterChipRow extends StatelessWidget {
                       width: 16,
                       height: 16,
                       decoration: const BoxDecoration(
-                        color: AppColors.teal,
+                        color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
@@ -64,7 +64,7 @@ class FilterChipRow extends StatelessWidget {
                     style: GoogleFonts.inter(
                       fontSize: 13,
                       fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                      color: active ? AppColors.tealDark : AppColors.textMuted,
+                      color: active ? AppColors.primaryDark : AppColors.textMuted,
                     ),
                   ),
                 ],

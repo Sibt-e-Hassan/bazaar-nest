@@ -1,17 +1,17 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:shop_pandaa/app.dart';
-import 'package:shop_pandaa/utils/auth_messages.dart';
-import 'package:shop_pandaa/utils/user_greeting.dart';
-import 'package:shop_pandaa/widgets/account_deletion_sheet.dart';
-import 'package:shop_pandaa/screens/account/legal_center_screen.dart';
-import 'package:shop_pandaa/theme/app_colors.dart';
-import 'package:shop_pandaa/theme/app_theme.dart';
-import 'package:shop_pandaa/widgets/app_card.dart';
-import 'package:shop_pandaa/widgets/app_modal.dart';
-import 'package:shop_pandaa/widgets/outlined_field.dart';
-import 'package:shop_pandaa/widgets/primary_button.dart';
+import 'package:bazaarnest/app.dart';
+import 'package:bazaarnest/utils/auth_messages.dart';
+import 'package:bazaarnest/utils/user_greeting.dart';
+import 'package:bazaarnest/widgets/account_deletion_sheet.dart';
+import 'package:bazaarnest/screens/account/legal_center_screen.dart';
+import 'package:bazaarnest/theme/app_colors.dart';
+import 'package:bazaarnest/theme/app_theme.dart';
+import 'package:bazaarnest/widgets/app_card.dart';
+import 'package:bazaarnest/widgets/app_modal.dart';
+import 'package:bazaarnest/widgets/outlined_field.dart';
+import 'package:bazaarnest/widgets/primary_button.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, this.openLegalOnMount = false});
@@ -230,7 +230,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         return;
       }
       Navigator.of(context).pushNamedAndRemoveUntil(
-        ShoppandaApp.signInRoute,
+        BazaarNestApp.signInRoute,
         (route) => false,
       );
       ScaffoldMessenger.of(
@@ -363,8 +363,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 CircleAvatar(
                   radius: 28,
-                  backgroundColor: AppColors.primarySoft.withValues(alpha: 0.6),
-                  child: const Icon(Icons.person, color: AppColors.teal, size: 28),
+                  backgroundColor: AppColors.primarySoft,
+                  child: const Icon(Icons.person_rounded, color: AppColors.primary, size: 28),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -417,9 +417,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           await _showEditNameModal(currentName);
                         },
                   style: IconButton.styleFrom(
-                    backgroundColor: AppColors.primarySoft.withValues(alpha: 0.5),
+                    backgroundColor: AppColors.primarySoft,
                   ),
-                  icon: const Icon(Icons.edit_outlined, color: AppColors.teal, size: 20),
+                  icon: const Icon(Icons.edit_outlined, color: AppColors.primary, size: 20),
                 ),
               ],
             ),

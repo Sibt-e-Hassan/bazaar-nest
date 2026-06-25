@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:shop_pandaa/app.dart';
-import 'package:shop_pandaa/screens/account/profile_screen.dart';
-import 'package:shop_pandaa/widgets/cart_scope.dart';
-import 'package:shop_pandaa/screens/cart/cart_screen.dart';
-import 'package:shop_pandaa/screens/home/home_screen.dart';
-import 'package:shop_pandaa/screens/search/search_screen.dart';
-import 'package:shop_pandaa/widgets/app_bottom_nav.dart';
-import 'package:shop_pandaa/widgets/gradient_scaffold.dart';
+import 'package:bazaarnest/app.dart';
+import 'package:bazaarnest/screens/account/profile_screen.dart';
+import 'package:bazaarnest/widgets/cart_scope.dart';
+import 'package:bazaarnest/screens/cart/cart_screen.dart';
+import 'package:bazaarnest/screens/home/home_screen.dart';
+import 'package:bazaarnest/screens/search/search_screen.dart';
+import 'package:bazaarnest/widgets/app_bottom_nav.dart';
+import 'package:bazaarnest/widgets/gradient_scaffold.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -42,7 +42,7 @@ class _MainShellState extends State<MainShell> {
           HomeScreen(
             onSearchTap: () => setState(() => _index = 1),
             onProfileTap: () => setState(() => _index = 2),
-            onOrdersTap: () => Navigator.of(context).pushNamed(ShoppandaApp.ordersRoute),
+            onOrdersTap: () => Navigator.of(context).pushNamed(BazaarNestApp.ordersRoute),
           ),
           SearchScreen(onClose: () => setState(() => _index = 0)),
           ProfileScreen(openLegalOnMount: _openLegal),

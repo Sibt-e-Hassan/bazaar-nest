@@ -19,9 +19,9 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.solsapps.marketdekho.market_dekho"
+    namespace = "com.bznest.bazaarnest"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    ndkVersion = "28.2.13676358"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -32,17 +32,8 @@ android {
         jvmTarget = JavaVersion.VERSION_11.toString()
     }
 
-    // packaging {
-    //     jniLibs {
-    //         keepDebugSymbols.add("**/*.so")
-    //     }
-    //     doNotStrip.add("**/*.so")
-    // }
-
     defaultConfig {
-        applicationId = "com.solsapps.marketdekho.market_dekho"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        applicationId = "com.bznest.bazaarnest"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
@@ -52,7 +43,7 @@ android {
     signingConfigs {
         create("release") {
             if (keystorePropertiesFile.exists()) {
-                storeFile = file(keystoreProperties["storeFile"] as String)
+                storeFile = rootProject.file("app/${keystoreProperties["storeFile"]}")
                 storePassword = keystoreProperties["storePassword"] as String
                 keyAlias = keystoreProperties["keyAlias"] as String
                 keyPassword = keystoreProperties["keyPassword"] as String
@@ -67,9 +58,6 @@ android {
             } else {
                 // Fallback for local release builds only; do not use this for Play Store uploads.
                 signingConfigs.getByName("debug")
-            }
-            ndk {
-                debugSymbolLevel = "none"
             }
         }
     }

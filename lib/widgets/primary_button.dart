@@ -1,71 +1,72 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:shop_pandaa/theme/app_colors.dart';
-import 'package:shop_pandaa/theme/app_theme.dart';
+import 'package:bazaarnest/theme/app_colors.dart';
+import 'package:bazaarnest/theme/app_theme.dart';
 
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
     required this.label,
     required this.onPressed,
-    this.fullWidth = true,
     this.isLoading = false,
+    this.fullWidth = true,
+    this.icon,
   });
 
   final String label;
   final VoidCallback onPressed;
-  final bool fullWidth;
   final bool isLoading;
+  final bool fullWidth;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final child = Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: isLoading ? null : onPressed,
-        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-            gradient: AppColors.buttonGradient,
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.navy.withValues(alpha: 0.22),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-            alignment: Alignment.center,
-            child: isLoading
-                ? const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: Colors.white,
+    return SizedBox(
+      width: fullWidth ? double.infinity : null,
+      height: 54,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: isLoading
+              ? const LinearGradient(colors: [AppColors.border, AppColors.border])
+              : AppColors.buttonGradient,
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+          boxShadow: isLoading ? [] : AppColors.buttonShadow,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+          child: InkWell(
+            onTap: isLoading ? null : onPressed,
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            splashColor: Colors.white.withValues(alpha: 0.15),
+            highlightColor: Colors.white.withValues(alpha: 0.08),
+            child: Center(
+              child: isLoading
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor: AlwaysStoppedAnimation(Colors.white),
+                      ),
+                    )
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (icon != null) ...[
+                          Icon(icon, size: 20, color: Colors.white),
+                          const SizedBox(width: 8),
+                        ],
+                        Text(
+                          label,
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                      ],
                     ),
-                  )
-                : Text(
-                    label,
-                    style: GoogleFonts.inter(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
+            ),
           ),
         ),
       ),
     );
-
-    if (fullWidth) {
-      return SizedBox(width: double.infinity, child: child);
-    }
-    return child;
   }
 }
 
@@ -74,30 +75,51 @@ class SecondaryButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
+    this.isLoading = false,
+    this.fullWidth = true,
+    this.icon,
+    this.color,
   });
 
   final String label;
   final VoidCallback onPressed;
+  final bool isLoading;
+  final bool fullWidth;
+  final IconData? icon;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final btnColor = color ?? AppColors.primary;
     return SizedBox(
-      width: double.infinity,
+      width: fullWidth ? double.infinity : null,
+      height: 50,
       child: OutlinedButton(
-        onPressed: onPressed,
+        onPressed: isLoading ? null : onPressed,
         style: OutlinedButton.styleFrom(
-          backgroundColor: AppColors.primarySoft.withValues(alpha: 0.35),
-          foregroundColor: AppColors.tealDark,
-          side: const BorderSide(color: AppColors.borderInput),
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          foregroundColor: btnColor,
+          side: BorderSide(color: btnColor, width: 1.5),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
           ),
+          textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(color: btnColor),
         ),
-        child: Text(
-          label,
-          style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 14),
-        ),
+        child: isLoading
+            ? SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2.5, color: btnColor),
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 18, color: btnColor),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(label, style: TextStyle(color: btnColor, fontWeight: FontWeight.w600)),
+                ],
+              ),
       ),
     );
   }

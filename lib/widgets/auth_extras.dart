@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:shop_pandaa/config/legal_urls.dart';
-import 'package:shop_pandaa/theme/app_colors.dart';
-import 'package:shop_pandaa/theme/app_theme.dart';
-import 'package:shop_pandaa/utils/url_opener.dart';
-import 'package:shop_pandaa/widgets/legal_link.dart';
-import 'package:shop_pandaa/widgets/primary_button.dart';
+import 'package:bazaarnest/config/legal_urls.dart';
+import 'package:bazaarnest/theme/app_colors.dart';
+import 'package:bazaarnest/theme/app_theme.dart';
+import 'package:bazaarnest/utils/url_opener.dart';
+import 'package:bazaarnest/widgets/legal_link.dart';
+import 'package:bazaarnest/widgets/primary_button.dart';
 
 class DividerOr extends StatelessWidget {
   const DividerOr({super.key});
@@ -97,7 +97,7 @@ class _AuthLink extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16, color: AppColors.teal),
+            Icon(icon, size: 16, color: AppColors.primary),
             const SizedBox(width: 6),
             Text(
               label,

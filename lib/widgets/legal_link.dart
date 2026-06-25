@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:shop_pandaa/theme/app_theme.dart';
-import 'package:shop_pandaa/utils/url_opener.dart';
+import 'package:bazaarnest/theme/app_theme.dart';
+import 'package:bazaarnest/utils/url_opener.dart';
 
 /// Tappable legal text that opens a URL in the device browser.
 class LegalLinkText extends StatelessWidget {

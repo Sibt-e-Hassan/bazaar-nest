@@ -1,9 +1,11 @@
 /// Live URLs for Google Play Console and in-app legal links.
 ///
-/// After deploying `web_docs/privacy/` and `web_docs/terms/` to Surge,
-/// update these constants if your subdomains differ.
+/// Hosted on Firebase Hosting — project: bazar-nest
+/// Deploy with: firebase deploy --only hosting
 abstract final class LegalUrls {
-  static const privacyPolicy = 'https://shoppanda-privacy.surge.sh';
-  static const termsOfService = 'https://shoppanda-terms.surge.sh';
-  static const supportEmail = 'shahabuddinghori804@gmail.com';
+  static const privacyPolicy = 'https://bazar-nest.web.app/privacy';
+  static const termsOfService = 'https://bazar-nest.web.app/terms';
+  static const supportPage = 'https://bazar-nest.web.app/support';
+  static const supportEmail = 'support@bazaarnest.app';
+  static const websiteUrl = 'https://bazar-nest.web.app';
 }

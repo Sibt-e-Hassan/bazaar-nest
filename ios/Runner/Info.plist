@@ -5,7 +5,7 @@
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleDisplayName</key>
-		<string>Shop Pandaa</string>
+		<string>BazaarNest</string>
 		<key>CFBundleExecutable</key>
 		<string>$(EXECUTABLE_NAME)</string>
 		<key>CFBundleIdentifier</key>
@@ -13,7 +13,7 @@
 		<key>CFBundleInfoDictionaryVersion</key>
 		<string>6.0</string>
 		<key>CFBundleName</key>
-		<string>shop_pandaa</string>
+		<string>bazaarnest</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>
@@ -48,8 +48,8 @@
 		<key>UIStatusBarHidden</key>
 		<false/>
 		<key>NSLocationWhenInUseUsageDescription</key>
-		<string>Shop-Panda requires location access to find nearby markets and trending items in your city.</string>
+		<string>BazaarNest needs location access to find local markets and trending shops near you.</string>
 		<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-		<string>Shop-Panda requires location access to find nearby markets and trending items in your city.</string>
+		<string>BazaarNest needs location access to find local markets and trending shops near you.</string>
 	</dict>
 </plist>

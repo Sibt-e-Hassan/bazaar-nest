@@ -11,6 +11,9 @@ class ProductItem {
     this.city,
     this.shopId,
     this.imageUrl,
+    this.rating,
+    this.reviewCount,
+    this.description,
   });
 
   final String id;
@@ -22,6 +25,9 @@ class ProductItem {
   final String? city;
   final String? shopId;
   final String? imageUrl;
+  final double? rating;
+  final int? reviewCount;
+  final String? description;
 
   factory ProductItem.fromMap(String id, Map<String, dynamic> map) {
     return ProductItem(
@@ -34,6 +40,9 @@ class ProductItem {
       city: map['city'] as String?,
       shopId: map['shopId'] as String?,
       imageUrl: map['imageUrl'] as String?,
+      rating: (map['rating'] as num?)?.toDouble(),
+      reviewCount: (map['reviewCount'] as num?)?.toInt(),
+      description: map['description'] as String?,
     );
   }
 }
@@ -47,6 +56,9 @@ class MarketItem {
     this.country,
     this.city,
     this.imageUrl,
+    this.badge,
+    this.description,
+    this.rating,
   });
 
   final String id;
@@ -56,6 +68,9 @@ class MarketItem {
   final String? country;
   final String? city;
   final String? imageUrl;
+  final String? badge;
+  final String? description;
+  final double? rating;
 
   factory MarketItem.fromMap(String id, Map<String, dynamic> map) {
     return MarketItem(
@@ -66,6 +81,9 @@ class MarketItem {
       country: map['country'] as String?,
       city: map['city'] as String?,
       imageUrl: map['imageUrl'] as String?,
+      badge: map['badge'] as String?,
+      description: map['description'] as String?,
+      rating: (map['rating'] as num?)?.toDouble(),
     );
   }
 }
@@ -78,6 +96,9 @@ class ShopItem {
     required this.marketId,
     this.imageUrl,
     this.tags = const [],
+    this.rating,
+    this.reviewCount,
+    this.description,
   });
 
   final String id;
@@ -86,6 +107,9 @@ class ShopItem {
   final String marketId;
   final String? imageUrl;
   final List<String> tags;
+  final double? rating;
+  final int? reviewCount;
+  final String? description;
 
   factory ShopItem.fromMap(String id, Map<String, dynamic> map) {
     return ShopItem(
@@ -97,6 +121,9 @@ class ShopItem {
       tags: map['tags'] is List
           ? List<String>.from(map['tags'] as List)
           : <String>[],
+      rating: (map['rating'] as num?)?.toDouble(),
+      reviewCount: (map['reviewCount'] as num?)?.toInt(),
+      description: map['description'] as String?,
     );
   }
 }

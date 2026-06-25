@@ -1,13 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:shop_pandaa/app.dart';
-import 'package:shop_pandaa/data/models.dart';
-import 'package:shop_pandaa/theme/app_colors.dart';
-import 'package:shop_pandaa/theme/app_theme.dart';
-import 'package:shop_pandaa/widgets/app_card.dart';
-import 'package:shop_pandaa/widgets/gradient_scaffold.dart';
-import 'package:shop_pandaa/widgets/product_card.dart';
-import 'package:shop_pandaa/widgets/section_head.dart';
+import 'package:bazaarnest/app.dart';
+import 'package:bazaarnest/data/models.dart';
+import 'package:bazaarnest/theme/app_colors.dart';
+import 'package:bazaarnest/theme/app_theme.dart';
+import 'package:bazaarnest/widgets/app_card.dart';
+import 'package:bazaarnest/widgets/gradient_scaffold.dart';
+import 'package:bazaarnest/widgets/product_card.dart';
+import 'package:bazaarnest/widgets/section_head.dart';
 
 class ShopDetailScreen extends StatelessWidget {
   const ShopDetailScreen({
@@ -60,7 +60,7 @@ class ShopDetailScreen extends StatelessWidget {
           }
 
           if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.teal));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
 
           final products = snapshot.data!;
@@ -86,7 +86,7 @@ class ShopDetailScreen extends StatelessWidget {
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.6,
-                                  color: AppColors.teal,
+                                  color: AppColors.primary,
                                 ),
                           ),
                         ],
@@ -120,7 +120,7 @@ class ShopDetailScreen extends StatelessWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.shopping_bag_outlined, size: 48, color: AppColors.teal),
+                          const Icon(Icons.shopping_bag_outlined, size: 48, color: AppColors.primary),
                           const SizedBox(height: 16),
                           Text(
                             'No products yet',
@@ -158,7 +158,7 @@ class ShopDetailScreen extends StatelessWidget {
                         return ProductCard(
                           product: product,
                           onTap: () => Navigator.of(context).pushNamed(
-                            ShoppandaApp.productRoute,
+                            BazaarNestApp.productRoute,
                             arguments: product.id,
                           ),
                         );

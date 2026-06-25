@@ -3,7 +3,7 @@ import 'package:firebase_core_platform_interface/firebase_core_platform_interfac
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
-import 'package:shop_pandaa/app.dart';
+import 'package:bazaarnest/app.dart';
 
 class MockFirebaseAppPlatform extends FirebaseAppPlatform {
   MockFirebaseAppPlatform(super.name, super.options);
@@ -69,11 +69,11 @@ void main() {
   });
 
   testWidgets('Sign in screen loads', (WidgetTester tester) async {
-    await tester.pumpWidget(const ShoppandaApp());
+    await tester.pumpWidget(const BazaarNestApp());
     await tester.pumpAndSettle();
 
     // Verify Sign In controls are displayed
     expect(find.text('Sign in'), findsWidgets);
-    expect(find.text('Shop Panda'), findsOneWidget);
+    expect(find.text('BazaarNest'), findsOneWidget);
   });
 }

@@ -1,13 +1,13 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:shop_pandaa/theme/app_colors.dart';
-import 'package:shop_pandaa/utils/auth_messages.dart';
-import 'package:shop_pandaa/theme/app_theme.dart';
-import 'package:shop_pandaa/widgets/app_card.dart';
-import 'package:shop_pandaa/widgets/brand_header.dart';
-import 'package:shop_pandaa/widgets/gradient_scaffold.dart';
-import 'package:shop_pandaa/widgets/outlined_field.dart';
-import 'package:shop_pandaa/widgets/primary_button.dart';
+import 'package:bazaarnest/theme/app_colors.dart';
+import 'package:bazaarnest/utils/auth_messages.dart';
+import 'package:bazaarnest/theme/app_theme.dart';
+import 'package:bazaarnest/widgets/app_card.dart';
+import 'package:bazaarnest/widgets/brand_header.dart';
+import 'package:bazaarnest/widgets/gradient_scaffold.dart';
+import 'package:bazaarnest/widgets/outlined_field.dart';
+import 'package:bazaarnest/widgets/primary_button.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key, this.initialEmail = ''});
@@ -151,7 +151,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           borderRadius: BorderRadius.circular(AppTheme.radiusCard),
                         ),
                         child: const Center(
-                          child: CircularProgressIndicator(color: AppColors.teal),
+                          child: CircularProgressIndicator(color: AppColors.primary),
                         ),
                       ),
                     ),

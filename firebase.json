@@ -1,1 +1,39 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"shop-panda-516f2","appId":"1:485941588431:android:d4504d35c4791eebaaa2ba","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"shop-panda-516f2","configurations":{"android":"1:485941588431:android:d4504d35c4791eebaaa2ba","ios":"1:485941588431:ios:5356c70bdee9b165aaa2ba","web":"1:485941588431:web:779a4c544c35a60daaa2ba"}}}}}}
+{
+  "hosting": {
+    "public": "web_docs",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/privacy",
+        "destination": "/privacy/index.html"
+      },
+      {
+        "source": "/terms",
+        "destination": "/terms/index.html"
+      },
+      {
+        "source": "/support",
+        "destination": "/support/index.html"
+      },
+      {
+        "source": "/contact",
+        "destination": "/support/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  }
+}
